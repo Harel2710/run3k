@@ -331,6 +331,8 @@ progress{width:100%;height:10px;accent-color:var(--lime)}
  </div>
  <h2>Settings</h2>
  <div class="card"><label class="toggle">Sounds when you tick things off<input type="checkbox" id="snd"></label></div>
+ <div class="card"><label>Link to your workout chat with Claude (optional)<input type="url" id="chat-url" inputmode="url" autocomplete="off" placeholder="https://claude.ai/chat/…"></label>
+  <p class="sub" style="margin:8px 0 0">"Ask Claude" always copies the run for you. With a link here, it also opens that chat, so you only have to paste. Without one, open your workout chat and paste.</p></div>
 </section>
 </main>
 
@@ -700,6 +702,30 @@ function resultsText(){const t=today0(),a=addDays(t,-56),S1=periodStats([a,t]),w
   `- Cindy best rounds in this period: ${S1.maxR||'n/a'}.`,
   `- Left ankle: ${ank.length?ank.map(e=>`${e.date} ${e.ankle===2?'painful':'a bit sore'}`).join('; '):'no problems logged'}.`,
   `Here's my training update. Based on it, should I adjust anything in the plan${dueCheckin()?' for the next 2 months':''}?`].join('\n')}
+/* ---- one session → text for the workout chat ---- */
+const chatUrl=()=>{const u=store.settings.main?.chatUrl||'';return /^https:\/\/claude\.ai\//.test(u)?u:''};
+const longDate=d=>d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+function sessionLine(e){const st=statsOf(e).join(', ');return `${label(e)}${st?`: ${st}`:''}${e.note?` ("${e.note}")`:''}`}
+function runText(e){const d=day(e.date),wi=weekIdx(d),k=kindOf(e.type),L=[];
+ L.push(`New session from my 3K app. Please critique it.`);
+ L.push(`${longDate(d)}${wi>=0?`, plan week ${ALL[wi].w} of 52 (${ALL[wi].phase}${ALL[wi].light?', lighter week':''})`:''}`);
+ L.push(`Logged: ${sessionLine(e)}`);
+ if(wi>=0){const x=dayStatus(wi,Math.round((d-ALL[wi].start)/864e5)),s=x.s;
+  const plan=s.kind==='rest'?'Rest day':`${s.title}${s.detail?` (${s.detail})`:''}${s.targets.length?`. Targets: ${s.targets.map(([l,v])=>`${l} ${v}`).join(', ')}`:''}`;
+  L.push(`Planned that day: ${plan}${x.match&&x.match.id!==e.id?' (logged separately)':''}`);
+  const v=x.match?.id===e.id&&verdict(s,e);if(v)L.push(`App's check: ${v[1]}`);
+  const T=weekTotals(wi).all;L.push(`That week so far: ${T[1]}/${T[0]} sessions done`)}
+ if(timed(e)){const best=bestAll(),easy=['easy','long'].includes(e.type);L.push(`${easy?'':`3 km equivalent: ${fmt(eq3(e.km,e.sec))}. `}Target 3 km for that date: ${fmt(targetAt(d.getTime()))}. Best 3 km so far: ${fmt(isFinite(best)?best:null)}. Goal: 12:00 on 27 Nov 2027.`)}
+ const prev=logArr().filter(o=>o.id!==e.id&&kindOf(o.type)===k&&o.date<=e.date).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,4);
+ if(prev.length)L.push(`Previous ${k==='run'?'runs':K[k]?.name.toLowerCase()||'sessions'}:`,...prev.map(o=>`- ${nice(day(o.date))}: ${sessionLine(o)}`));
+ L.push(`What went well, what should I change next time, and does anything in the plan need to change? Keep it short.`);
+ return L.join('\n')}
+function showText(txt){$('awcard').innerHTML=`<h3>Copy this</h3><p class="sub">Select all and copy, then paste it into your workout chat with Claude.</p><textarea style="min-height:260px;text-align:left">${esc(txt)}</textarea><button class="main" data-close="awsheet">Done</button>`;$('awsheet').hidden=false}
+// Must run inside a tap: iOS only allows clipboard writes and new windows from a user gesture.
+function askClaude(id){const e=logArr().find(v=>v.id===id);if(!e)return;const txt=runText(e),u=chatUrl();
+ let p;try{p=navigator.clipboard.writeText(txt)}catch{p=Promise.reject()}
+ if(u)window.open(u,'_blank','noopener');
+ p.then(()=>toast(u?'Copied. Paste it into your workout chat.':'Copied. Open your workout chat with Claude and paste.'),()=>showText(txt))}
 function renderCheckin(){const w=dueCheckin();$('checkin').hidden=!w;if(!w)return;
  $('ci-text').textContent=`Two more months done (week ${w}). Send your results to Claude and ask how to adjust the plan. Then tap "I've checked in".`;$('ci-done').dataset.w=w}
 /* ---- weekly recap ---- */
@@ -759,7 +785,7 @@ function renderWeek(){
    ${s.detail?`<p class="wdd">${esc(s.detail)}</p>`:''}
    ${x.match?`<div class="did"><b>Logged:</b> <span class="meta">${statsOf(x.match).map(t=>`<span>${esc(t)}</span>`).join('')}</span>${v?`<div class="${v[0]}">${esc(v[1])}</div>`:''}</div>`:''}
    ${x.others.length?`<div class="sub">Also: ${x.others.map(e=>esc(e.type==='misc'?`${label(e)} ${e.minutes||''} min`:label(e)+' '+statsOf(e)[0])).join(', ')}</div>`:''}
-   <div class="row"><button class="${x.match||s.kind==='rest'?'x':'main x'}" data-logday="${i}">${x.match?'Edit logged stats':s.kind==='rest'?'Log something anyway':'Log workout'}</button>${s.kind==='rest'||x.done?'':`<button class="x" data-miss="${i}" aria-pressed="${x.missed}">${x.missed?'Undo skip':'Skipped it'}</button>`}</div>`}
+   <div class="row"><button class="${x.match||s.kind==='rest'?'x':'main x'}" data-logday="${i}">${x.match?'Edit logged stats':s.kind==='rest'?'Log something anyway':'Log workout'}</button>${x.match?`<button class="x" data-ask="${esc(x.match.id)}">Ask Claude</button>`:''}${s.kind==='rest'||x.done?'':`<button class="x" data-miss="${i}" aria-pressed="${x.missed}">${x.missed?'Undo skip':'Skipped it'}</button>`}</div>`}
   </li>`}).join('');
 }
 async function saveCfg(wi,counts,slots){await put('weeks','w'+wi,{counts,slots})}
@@ -868,8 +894,8 @@ function renderPlan(){const now=today0();let last='';
 function renderHistory(){
  const L=logArr().sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
  $('all').innerHTML=L.map(e=>{const k=kindOf(e.type),st=statsOf(e);
-  return `<li><div class="ico" style="background:${K[k].bg}">${icon(k)}</div><div class="grow"><div>${esc(label(e))}</div><div class="num" style="color:${K[k].c}">${esc(st[0]||'–')}</div>${st.length>1?`<div class="sub meta">${st.slice(1).map(s=>`<span>${esc(s)}</span>`).join('')}</div>`:''}${e.note?`<div class="sub">${esc(e.note)}</div>`:''}<div class="acts"><button class="x" data-edit="${esc(e.id)}">Edit</button><button class="x" data-del="${esc(e.id)}">Delete</button></div></div><div class="when">${esc(nice(day(e.date)))}</div></li>`}).join('')||'<li><div class="grow sub">No sessions yet. Log one from the Week tab.</div></li>';
- $('snd').checked=soundOn()}
+  return `<li><div class="ico" style="background:${K[k].bg}">${icon(k)}</div><div class="grow"><div>${esc(label(e))}</div><div class="num" style="color:${K[k].c}">${esc(st[0]||'–')}</div>${st.length>1?`<div class="sub meta">${st.slice(1).map(s=>`<span>${esc(s)}</span>`).join('')}</div>`:''}${e.note?`<div class="sub">${esc(e.note)}</div>`:''}<div class="acts"><button class="x" data-ask="${esc(e.id)}">Ask Claude</button><button class="x" data-edit="${esc(e.id)}">Edit</button><button class="x" data-del="${esc(e.id)}">Delete</button></div></div><div class="when">${esc(nice(day(e.date)))}</div></li>`}).join('')||'<li><div class="grow sub">No sessions yet. Log one from the Week tab.</div></li>';
+ $('snd').checked=soundOn();if(document.activeElement!==$('chat-url'))$('chat-url').value=store.settings.main?.chatUrl||''}
 
 /* ================= render ================= */
 let cur='week';
@@ -903,18 +929,19 @@ f.addEventListener('submit',async ev=>{
  const wiD=weekIdx(day(o.date)),before=wiD>=0?weekTotals(wiD).all[1]:0,prevBest=bestAll();
  const isPR=timed(o)&&isFinite(prevBest)&&eq3(o.km,o.sec)<prevBest-0.5;
  $('f-save').disabled=true;
+ const ask=k==='run'?{label:'Ask Claude',fn:()=>askClaude(id)}:null;
  try{await put('log',id,o);$('logsheet').hidden=true;
-  if(isPR)showPR(eq3(o.km,o.sec),prevBest);
-  else if(!was){const after=wiD>=0?weekTotals(wiD):null;celebrate(after&&after.all[0]&&after.all[1]>=after.all[0]&&before<after.all[0],innerWidth/2,innerHeight*.4)}else toast('Session updated');
-  if(o.ankle===2)setTimeout(()=>toast('Ankle pain logged. If it repeats, see the physio before the next long run.'),isPR?2500:1200)}
+  if(isPR)showPR(eq3(o.km,o.sec),prevBest,id);
+  else if(!was){const after=wiD>=0?weekTotals(wiD):null;celebrate(after&&after.all[0]&&after.all[1]>=after.all[0]&&before<after.all[0],innerWidth/2,innerHeight*.4,ask)}else toast('Session updated',false,ask);
+  if(o.ankle===2)setTimeout(()=>toast('Ankle pain logged. If it repeats, see the physio before the next long run.',false,ask),isPR?2500:1200)}
  catch(e){toast('Not saved: '+(e.code||e.message))}
  $('f-save').disabled=false});
-function showPR(v,prev){const left=v-720;
- $('awcard').innerHTML=`<p class="good" style="margin:0;font:900 16px var(--round)">NEW PERSONAL RECORD</p><div class="recap"><div class="big" style="color:var(--lime);font-size:84px">${fmt(v)}</div></div><p style="margin:0">3 km equivalent, ${fmt(prev-v)} faster than your previous best.</p><p class="sub" style="margin:0 0 10px">${left>0?`${fmt(left)} left to 12:00.`:'That\'s the goal. 12:00.'}</p><button class="main" data-close="awsheet">Keep going</button>`;
+function showPR(v,prev,id){const left=v-720;
+ $('awcard').innerHTML=`<p class="good" style="margin:0;font:900 16px var(--round)">NEW PERSONAL RECORD</p><div class="recap"><div class="big" style="color:var(--lime);font-size:84px">${fmt(v)}</div></div><p style="margin:0">3 km equivalent, ${fmt(prev-v)} faster than your previous best.</p><p class="sub" style="margin:0 0 10px">${left>0?`${fmt(left)} left to 12:00.`:'That\'s the goal. 12:00.'}</p><button class="main" data-close="awsheet">Keep going</button>${id?`<button class="x" data-ask="${esc(id)}" style="margin-top:8px">Ask Claude about this run</button>`:''}`;
  $('awsheet').hidden=false;chime([523,784,1047,1568],'triangle',.11);confetti(innerWidth/2,innerHeight*.35,180,['#c6f432','#ffe14d','#fff','#40b0ff'],1.5)}
-function celebrate(weekDone,x,y){
- if(weekDone){chime([523,659,784,1047,1319],'triangle',.12);confetti(innerWidth/2,innerHeight*.35,160,undefined,1.4);toast('Week complete. Every session done.')}
- else{chime([784,1175],'sine',.12);confetti(x,y,36);toast(cheer())}}
+function celebrate(weekDone,x,y,act){
+ if(weekDone){chime([523,659,784,1047,1319],'triangle',.12);confetti(innerWidth/2,innerHeight*.35,160,undefined,1.4);toast('Week complete. Every session done.',false,act)}
+ else{chime([784,1175],'sine',.12);confetti(x,y,36);toast(cheer(),false,act)}}
 
 /* ================= events ================= */
 document.addEventListener('click',async ev=>{
@@ -939,7 +966,8 @@ document.addEventListener('click',async ev=>{
   if(x.match)openForm({entry:x.match});else if(x.s.kind==='rest')openForm({date:x.ds,type:'mobility',title:'Log a session'});
   else openForm({date:x.ds,type:x.s.type,km:x.s.km,title:'Log: '+x.s.title});return}
  const aw=t.closest('[data-aw]');if(aw){openAward(aw.dataset.aw,false);return}
- const sd=t.closest('[data-send]');if(sd){const txt=resultsText();sd.href='https://claude.ai/new?q='+encodeURIComponent(txt);try{navigator.clipboard.writeText(txt).catch(()=>{})}catch{}toast('Opening Claude. Your results are also copied; paste them if the message box is empty.');return}
+ const ak=t.closest('[data-ask]');if(ak){askClaude(ak.dataset.ask);return}
+ const sd=t.closest('[data-send]');if(sd){const txt=resultsText(),u=chatUrl();sd.href=u||'https://claude.ai/new?q='+encodeURIComponent(txt);try{navigator.clipboard.writeText(txt).catch(()=>{})}catch{}toast(u?'Opening your workout chat. Your results are copied; paste them in.':'Opening Claude. Your results are also copied; paste them if the message box is empty.');return}
  const cp=t.closest('[data-copy]');if(cp){const txt=resultsText();try{await navigator.clipboard.writeText(txt);toast('Copied. Paste it into a chat with Claude.')}catch{$('awcard').innerHTML=`<h3>Your results</h3><p class="sub">Select all and copy, then paste it into a chat with Claude.</p><textarea style="min-height:260px;text-align:left">${esc(txt)}</textarea><button class="main" data-close="awsheet">Done</button>`;$('awsheet').hidden=false}return}
  const sp=t.closest('#seg button');if(sp){period=sp.dataset.p;renderStats();return}
  const d=t.closest('[data-del]');if(d){const id=d.dataset.del;lastDeleted={id,...store.log[id]};try{await del('log',id);toast('Session deleted',true)}catch{toast('Not deleted. Try again.')}return}
@@ -959,10 +987,16 @@ $('ci-done').addEventListener('click',async e=>{const w=e.currentTarget.dataset.
  chime([659,880]);confetti(innerWidth/2,innerHeight*.25,50);toast('Checked in. See you in 2 months.')});
 $('f-ank').addEventListener('click',e=>{const b=e.target.closest('[data-ank]');if(b)setAnk(ankV===+b.dataset.ank?null:+b.dataset.ank)});
 $('add-btn').addEventListener('click',()=>openForm());
+$('chat-url').addEventListener('change',async e=>{const v=e.target.value.trim(),m=store.settings.main||{};
+ if(v&&!/^https:\/\/claude\.ai\//.test(v)){toast('That link should start with https://claude.ai/');return}
+ try{await put('settings','main',{...m,chatUrl:v});toast(v?'Workout chat saved':'Workout chat link removed')}catch{toast('Not saved. Try again.')}});
 $('snd').addEventListener('change',e=>{lsSet('run3k-sound',e.target.checked);if(e.target.checked)chime([784,1175])});
 let tt;
-function toast(msg,undo){$('t-msg').textContent=msg;$('t-undo').hidden=!undo;$('toast').style.display='flex';clearTimeout(tt);tt=setTimeout(()=>$('toast').style.display='none',3800)}
-$('t-undo').addEventListener('click',async()=>{if(lastDeleted){const {id,...o}=lastDeleted;lastDeleted=null;await put('log',id,o)}$('toast').style.display='none'});
+let tAct=null;// optional toast action: {label, fn}
+function toast(msg,undo,act){tAct=act||null;$('t-msg').textContent=msg;$('t-undo').textContent=act?act.label:'Undo';$('t-undo').hidden=!undo&&!act;
+ $('toast').style.display='flex';clearTimeout(tt);tt=setTimeout(()=>$('toast').style.display='none',act?7000:3800)}
+$('t-undo').addEventListener('click',async()=>{if(tAct){const a=tAct;tAct=null;$('toast').style.display='none';a.fn();return}
+ if(lastDeleted){const {id,...o}=lastDeleted;lastDeleted=null;await put('log',id,o)}$('toast').style.display='none'});
 /* backup */
 $('bk-copy').addEventListener('click',async()=>{const data=JSON.stringify({v:2,exported:new Date().toISOString(),...store});$('bk-text').value=data;
  try{await navigator.clipboard.writeText(data);toast('Backup copied')}catch{$('bk-text').select();toast('Select the text and copy it')}});

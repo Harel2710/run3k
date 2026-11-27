@@ -14,3 +14,8 @@ Open the URL in Safari → Share → Add to Home Screen → open it once while o
 
 ## Updating the app later
 Replace index.html, bump `CACHE` in sw.js (e.g. run3k-v4), push. The phone picks it up on the next open with internet. Data stays on the phone.
+
+## Getting Claude's critique on a run
+After you save a run, tap **Ask Claude** in the toast (also on the day card and in History). It copies the run, the planned session for that day, the target pace and your last few runs, ready to paste into your workout chat with Claude. Optional: put that chat's link in History → Settings, and the button opens the chat too.
+
+To change the plan itself, bring Claude's suggestions to Claude Code in this folder: the plan lives in `index.html` (`buildPlan`).
