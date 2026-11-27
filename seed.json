@@ -1,0 +1,100 @@
+{
+ "log": {
+  "mmwzik59f": {
+   "date": "2026-11-22",
+   "minutes": 20,
+   "note": "",
+   "rounds": 17,
+   "type": "cindy"
+  },
+  "mmwzil32j": {
+   "ankle": 0,
+   "date": "2026-11-25",
+   "hr": 167,
+   "km": 4,
+   "note": "הרבה יותר קל מהריצה בקצב מהיר, קצת נתפס לי הקרסול והברכיים בסיום",
+   "sec": 1678,
+   "type": "long"
+  },
+  "r20261101": {
+   "date": "2026-11-01",
+   "km": 3,
+   "note": "",
+   "type": "run"
+  },
+  "r20261103": {
+   "date": "2026-11-03",
+   "km": 3.02,
+   "note": "",
+   "type": "run"
+  },
+  "r20261105": {
+   "date": "2026-11-05",
+   "hr": 161,
+   "km": 4.01,
+   "note": "",
+   "sec": 1546,
+   "type": "run"
+  },
+  "r20261115": {
+   "date": "2026-11-15",
+   "km": 3.02,
+   "note": "",
+   "sec": 1082,
+   "type": "run"
+  },
+  "r20261123": {
+   "date": "2026-11-23",
+   "hr": 169,
+   "km": 3.01,
+   "note": "Felt hard",
+   "sec": 1053,
+   "type": "run"
+  }
+ },
+ "checks": {
+  "2026-11-22": {
+   "abs": false,
+   "done": true,
+   "kind": "cindy"
+  },
+  "2026-11-23": {
+   "done": false,
+   "kind": "cindy"
+  },
+  "2026-11-24": {
+   "abs": true,
+   "done": false
+  },
+  "2026-11-25": {
+   "done": true,
+   "kind": "run"
+  },
+  "2026-11-26": {
+   "done": false,
+   "missed": true,
+   "kind": "cindy"
+  }
+ },
+ "weeks": {
+  "w0": {
+   "counts": {
+    "boulder": 0,
+    "cindy": 2,
+    "mobility": 0,
+    "run": 3,
+    "strength": 0
+   },
+   "slots": [
+    "cindy",
+    "run:q",
+    "rest",
+    "run:long",
+    "cindy",
+    "rest",
+    "run:mid"
+   ]
+  }
+ },
+ "settings": {}
+}
