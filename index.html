@@ -358,7 +358,7 @@ progress{width:100%;height:10px;accent-color:var(--lime)}
   <label class="cm">Minutes<input id="f-min" inputmode="numeric" value="20"></label>
   <div class="full r"><div class="sub" style="margin-bottom:6px">Left ankle</div><div class="ank" id="f-ank"><button type="button" data-ank="0">Fine</button><button type="button" data-ank="1" class="w">A bit sore</button><button type="button" data-ank="2" class="b">Painful</button></div></div>
   <label class="full">Note<input id="f-note" placeholder="How it felt, weather, anything"></label>
-  <div class="row full"><button class="main" type="submit" id="f-save">Save session</button></div>
+  <div class="row full"><button class="main" type="submit" id="f-save">Save session</button><button class="x" type="button" id="f-ask">Save and ask Claude</button></div>
  </form>
 </div></div>
 <div class="sheet" id="awsheet" hidden><div class="awc" id="awcard"></div></div>
@@ -722,10 +722,12 @@ function runText(e){const d=day(e.date),wi=weekIdx(d),k=kindOf(e.type),L=[];
  return L.join('\n')}
 function showText(txt){$('awcard').innerHTML=`<h3>Copy this</h3><p class="sub">Select all and copy, then paste it into your workout chat with Claude.</p><textarea style="min-height:260px;text-align:left">${esc(txt)}</textarea><button class="main" data-close="awsheet">Done</button>`;$('awsheet').hidden=false}
 // Must run inside a tap: iOS only allows clipboard writes and new windows from a user gesture.
-function askClaude(id){const e=logArr().find(v=>v.id===id);if(!e)return;const txt=runText(e),u=chatUrl();
+// quiet: skip the toast and return the message instead (the caller shows it after its own toasts)
+function askClaude(id,quiet){const e=typeof id==='object'?id:logArr().find(v=>v.id===id);if(!e)return Promise.resolve(null);const txt=runText(e),u=chatUrl();
  let p;try{p=navigator.clipboard.writeText(txt)}catch{p=Promise.reject()}
  if(u)window.open(u,'_blank','noopener');
- p.then(()=>toast(u?'Copied. Paste it into your workout chat.':'Copied. Open your workout chat with Claude and paste.'),()=>showText(txt))}
+ const msg=u?'Copied. Paste it into your workout chat.':'Copied. Open your workout chat with Claude and paste.';
+ return p.then(()=>{if(!quiet)toast(msg);return msg},()=>{showText(txt);return null})}
 function renderCheckin(){const w=dueCheckin();$('checkin').hidden=!w;if(!w)return;
  $('ci-text').textContent=`Two more months done (week ${w}). Send your results to Claude and ask how to adjust the plan. Then tap "I've checked in".`;$('ci-done').dataset.w=w}
 /* ---- weekly recap ---- */
@@ -905,7 +907,7 @@ function render(){renderAwards();renderWeek();if(cur==='stats')renderStats();if(
 const f=$('f');let editing=null,lastDeleted=null;
 $('f-type').innerHTML=Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 $('chips').innerHTML=['easy','long','intervals','tempo','fartlek','test','cindy','mobility','strength','boulder','misc'].map(k=>`<button type="button" data-chip="${k}">${TYPES[k]}</button>`).join('');
-function syncType(){const t=$('f-type').value,k=kindOf(t);
+function syncType(){const t=$('f-type').value,k=kindOf(t);$('f-ask').hidden=k!=='run';
  f.querySelectorAll('.r').forEach(n=>n.hidden=k!=='run');f.querySelector('.cr').hidden=k!=='cindy';f.querySelector('.cm').hidden=k==='run';f.querySelector('.cn').hidden=k!=='misc';
  document.querySelectorAll('[data-chip]').forEach(b=>b.classList.toggle('on',b.dataset.chip===t))}
 const defMin=k=>({cindy:20,mobility:30,strength:45,boulder:90,misc:60})[k]||20;
@@ -918,8 +920,11 @@ function openForm({entry=null,date=null,type='easy',km=null,title='Log a session
  $('f-title').textContent=title;$('f-save').textContent=entry?'Update session':'Save session';syncType();$('logsheet').hidden=false}
 let ankV=null;function setAnk(v){ankV=v;document.querySelectorAll('#f-ank button').forEach(b=>b.classList.toggle('on',v!=null&&+b.dataset.ank===v))}
 $('f-type').addEventListener('change',()=>{if(!editing)$('f-min').value=defMin(kindOf($('f-type').value));syncType()});
+let wantAsk=false;
+$('f-ask').addEventListener('click',()=>{if(!f.reportValidity())return;wantAsk=true;
+ if(f.requestSubmit)f.requestSubmit();else f.dispatchEvent(new Event('submit',{cancelable:true}))});
 f.addEventListener('submit',async ev=>{
- ev.preventDefault();const type=$('f-type').value,k=kindOf(type);
+ ev.preventDefault();const askNow=wantAsk;wantAsk=false;const type=$('f-type').value,k=kindOf(type);
  const o={date:$('f-date').value,type,note:$('f-note').value.trim()};
  if(k==='cindy'){o.rounds=+$('f-rounds').value||null;o.minutes=+$('f-min').value||20}
  else if(k!=='run'){o.minutes=+$('f-min').value||defMin(k);if(k==='misc'){o.name=$('f-name').value.trim()||'Other workout'}}
@@ -929,8 +934,12 @@ f.addEventListener('submit',async ev=>{
  const wiD=weekIdx(day(o.date)),before=wiD>=0?weekTotals(wiD).all[1]:0,prevBest=bestAll();
  const isPR=timed(o)&&isFinite(prevBest)&&eq3(o.km,o.sec)<prevBest-0.5;
  $('f-save').disabled=true;
- const ask=k==='run'?{label:'Ask Claude',fn:()=>askClaude(id)}:null;
- try{await put('log',id,o);$('logsheet').hidden=true;
+ const ask=k==='run'&&!askNow?{label:'Ask Claude',fn:()=>askClaude(id)}:null;
+ try{const saving=put('log',id,o);
+  // copy now, while still inside the tap (iOS blocks clipboard writes after an await)
+  const asked=askNow&&k==='run'?askClaude({id,...o},true):null;
+  await saving;$('logsheet').hidden=true;
+  if(asked)asked.then(m=>{if(m)setTimeout(()=>toast((was?'Updated. ':'Saved. ')+m),50)});
   if(isPR)showPR(eq3(o.km,o.sec),prevBest,id);
   else if(!was){const after=wiD>=0?weekTotals(wiD):null;celebrate(after&&after.all[0]&&after.all[1]>=after.all[0]&&before<after.all[0],innerWidth/2,innerHeight*.4,ask)}else toast('Session updated',false,ask);
   if(o.ankle===2)setTimeout(()=>toast('Ankle pain logged. If it repeats, see the physio before the next long run.',false,ask),isPR?2500:1200)}
@@ -1063,7 +1072,11 @@ function route(){const v=views.includes(location.hash.slice(1))?location.hash.sl
  if(v==='history')renderHistory();
  if(v==='plan'){const c=document.querySelector('tr.now');if(c)c.scrollIntoView({block:'center'})}}
 window.addEventListener('hashchange',route);
-try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.(ai|site)|claudeusercontent/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.(ai|site)|claudeusercontent/.test(location.host)){
+ // When a new version takes over, reload once so it shows now instead of on the next open (wait if a form is open).
+ const sw=navigator.serviceWorker,had=!!sw.controller;let rl=false;
+ sw.addEventListener('controllerchange',()=>{if(!had||rl)return;rl=true;const go=()=>{if($('logsheet').hidden)location.reload();else setTimeout(go,2000)};go()});
+ sw.register('sw.js').then(r=>{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{})}}catch{}
 renderPlan();route();render();
 }
 </script>
