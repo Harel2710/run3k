@@ -165,6 +165,8 @@ form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 label{display:grid;gap:6px;font-size:15px;color:var(--mute)}
 input,select,textarea{min-height:48px;padding:10px 14px;border-radius:14px;border:0;background:var(--card2);width:100%;font-size:17px}
 textarea{min-height:90px;font:14px/1.3 ui-monospace,Menlo,monospace}
+textarea.note{min-height:48px;font:17px/1.35 var(--text);resize:none;overflow:hidden}
+.notetxt{white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext;text-align:start}
 .full{grid-column:1/-1}
 /* plan */
 table{width:100%;border-collapse:collapse;font-size:15px}
@@ -357,7 +359,7 @@ progress{width:100%;height:10px;accent-color:var(--lime)}
   <label class="cr">Cindy rounds<input id="f-rounds" inputmode="numeric" placeholder="16"></label>
   <label class="cm">Minutes<input id="f-min" inputmode="numeric" value="20"></label>
   <div class="full r"><div class="sub" style="margin-bottom:6px">Left ankle</div><div class="ank" id="f-ank"><button type="button" data-ank="0">Fine</button><button type="button" data-ank="1" class="w">A bit sore</button><button type="button" data-ank="2" class="b">Painful</button></div></div>
-  <label class="full">Note<input id="f-note" placeholder="How it felt, weather, anything"></label>
+  <label class="full">Note<textarea id="f-note" class="note" dir="auto" rows="1" placeholder="How it felt, weather, anything"></textarea></label>
   <div class="row full"><button class="main" type="submit" id="f-save">Save session</button><button class="x" type="button" id="f-ask">Save and ask Claude</button></div>
  </form>
 </div></div>
@@ -785,7 +787,7 @@ function renderWeek(){
     <div class="grow"><div class="sub">${DOW[i]} ${nice(d)}${isT?'<span class="pill lime">Today</span>':''}</div><div class="wt" style="color:${kc}">${esc(s.title)}</div></div></div>
    ${editMode?'':`${s.targets.length?`<div class="tg">${s.targets.map(([l,val])=>`<span><i>${esc(l)}</i>${esc(val)}</span>`).join('')}</div>`:''}
    ${s.detail?`<p class="wdd">${esc(s.detail)}</p>`:''}
-   ${x.match?`<div class="did"><b>Logged:</b> <span class="meta">${statsOf(x.match).map(t=>`<span>${esc(t)}</span>`).join('')}</span>${v?`<div class="${v[0]}">${esc(v[1])}</div>`:''}</div>`:''}
+   ${x.match?`<div class="did"><b>Logged:</b> <span class="meta">${statsOf(x.match).map(t=>`<span>${esc(t)}</span>`).join('')}</span>${x.match.note?`<div class="sub notetxt" dir="auto">${esc(x.match.note)}</div>`:''}${v?`<div class="${v[0]}">${esc(v[1])}</div>`:''}</div>`:''}
    ${x.others.length?`<div class="sub">Also: ${x.others.map(e=>esc(e.type==='misc'?`${label(e)} ${e.minutes||''} min`:label(e)+' '+statsOf(e)[0])).join(', ')}</div>`:''}
    <div class="row"><button class="${x.match||s.kind==='rest'?'x':'main x'}" data-logday="${i}">${x.match?'Edit logged stats':s.kind==='rest'?'Log something anyway':'Log workout'}</button>${x.match?`<button class="x" data-ask="${esc(x.match.id)}">Ask Claude</button>`:''}${s.kind==='rest'||x.done?'':`<button class="x" data-miss="${i}" aria-pressed="${x.missed}">${x.missed?'Undo skip':'Skipped it'}</button>`}</div>`}
   </li>`}).join('');
@@ -896,7 +898,7 @@ function renderPlan(){const now=today0();let last='';
 function renderHistory(){
  const L=logArr().sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
  $('all').innerHTML=L.map(e=>{const k=kindOf(e.type),st=statsOf(e);
-  return `<li><div class="ico" style="background:${K[k].bg}">${icon(k)}</div><div class="grow"><div>${esc(label(e))}</div><div class="num" style="color:${K[k].c}">${esc(st[0]||'–')}</div>${st.length>1?`<div class="sub meta">${st.slice(1).map(s=>`<span>${esc(s)}</span>`).join('')}</div>`:''}${e.note?`<div class="sub">${esc(e.note)}</div>`:''}<div class="acts"><button class="x" data-ask="${esc(e.id)}">Ask Claude</button><button class="x" data-edit="${esc(e.id)}">Edit</button><button class="x" data-del="${esc(e.id)}">Delete</button></div></div><div class="when">${esc(nice(day(e.date)))}</div></li>`}).join('')||'<li><div class="grow sub">No sessions yet. Log one from the Week tab.</div></li>';
+  return `<li><div class="ico" style="background:${K[k].bg}">${icon(k)}</div><div class="grow"><div>${esc(label(e))}</div><div class="num" style="color:${K[k].c}">${esc(st[0]||'–')}</div>${st.length>1?`<div class="sub meta">${st.slice(1).map(s=>`<span>${esc(s)}</span>`).join('')}</div>`:''}${e.note?`<div class="sub notetxt" dir="auto">${esc(e.note)}</div>`:''}<div class="acts"><button class="x" data-ask="${esc(e.id)}">Ask Claude</button><button class="x" data-edit="${esc(e.id)}">Edit</button><button class="x" data-del="${esc(e.id)}">Delete</button></div></div><div class="when">${esc(nice(day(e.date)))}</div></li>`}).join('')||'<li><div class="grow sub">No sessions yet. Log one from the Week tab.</div></li>';
  $('snd').checked=soundOn();if(document.activeElement!==$('chat-url'))$('chat-url').value=store.settings.main?.chatUrl||''}
 
 /* ================= render ================= */
@@ -917,7 +919,9 @@ function openForm({entry=null,date=null,type='easy',km=null,title='Log a session
   $('f-hr').value=entry.hr??'';$('f-rounds').value=entry.rounds??'';$('f-min').value=entry.minutes??defMin(kindOf(entry.type));$('f-note').value=entry.note??'';$('f-name').value=entry.name??'';title='Edit session'}
  else{$('f-date').value=date||iso(new Date());$('f-type').value=type;if(km)$('f-km').value=km;$('f-min').value=defMin(kindOf(type))}
  setAnk(entry&&entry.ankle!=null?entry.ankle:null);
- $('f-title').textContent=title;$('f-save').textContent=entry?'Update session':'Save session';syncType();$('logsheet').hidden=false}
+ $('f-title').textContent=title;$('f-save').textContent=entry?'Update session':'Save session';syncType();$('logsheet').hidden=false;growNote()}
+const growNote=()=>{const n=$('f-note');n.style.height='auto';n.style.height=n.scrollHeight+'px'};
+$('f-note').addEventListener('input',growNote);
 let ankV=null;function setAnk(v){ankV=v;document.querySelectorAll('#f-ank button').forEach(b=>b.classList.toggle('on',v!=null&&+b.dataset.ank===v))}
 $('f-type').addEventListener('change',()=>{if(!editing)$('f-min').value=defMin(kindOf($('f-type').value));syncType()});
 let wantAsk=false;

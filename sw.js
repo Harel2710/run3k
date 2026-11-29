@@ -1,5 +1,5 @@
 // Offline support: keep the app shell cached, update it in the background when online.
-const CACHE = 'run3k-v5';
+const CACHE = 'run3k-v6';
 const SHELL = ['./', './index.html', './seed.json', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
