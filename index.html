@@ -156,6 +156,29 @@ ul.days>li.ismissed .wt{color:var(--red)!important;opacity:.75}
 .sheet>div{background:var(--card);border-radius:28px 28px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));max-width:620px;margin:0 auto;width:100%;max-height:92vh;overflow:auto}
 @media(prefers-reduced-motion:no-preference){.sheet>div{animation:up .28s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}}
 .awc{display:grid;justify-items:center;gap:8px;text-align:center}
+.fig{display:block;width:100%;height:auto}
+.exl{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.exl li{display:grid;grid-template-columns:112px 1fr;gap:12px;align-items:center;background:var(--card2);border-radius:16px;padding:8px 12px 8px 8px}
+.exl .fig{background:#111;border-radius:12px}
+.exl b{font:800 17px var(--round)}.exl .dose{display:block;color:var(--lime);font:700 14px var(--round);margin-top:2px}
+.exl p{margin:4px 0 0;font-size:14px;line-height:1.35;color:var(--mute)}
+.whenbox{background:#0b2a2b;border-radius:14px;padding:10px 12px;font-size:15px;margin:0 0 12px}
+.whenbox b{color:var(--cyan)}
+.player{position:fixed;inset:0;z-index:40;background:#000;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom));overflow:auto}
+.pl-top{display:flex;align-items:center;gap:10px}
+.pl-main{display:flex;flex-direction:column;flex:1;max-width:460px;width:100%;margin:0 auto}
+.pl-fig{width:100%;max-width:340px;margin:10px auto 0;background:#111;border-radius:22px}
+.pl-name{text-align:center;margin:14px 0 2px;font-size:28px}
+.pl-side{text-align:center;color:var(--yellow);font:800 17px var(--round);min-height:22px}
+.pl-cue{text-align:center;margin:6px auto 4px;color:var(--mute);font-size:16px;line-height:1.35}
+.pl-ring{position:relative;width:min(42vw,160px);aspect-ratio:1;margin:6px auto}
+.pl-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.pl-ring .t{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.pl-ring .num{font-size:46px}
+#pl-arc{transition:stroke-dashoffset .2s linear}
+.pl-ctl{justify-content:center;margin-top:auto;padding-top:10px}.pl-ctl button{min-width:96px}
+.pl-done{display:grid;justify-items:center;gap:10px;text-align:center;margin:auto}
+.x.on{background:#1f2a0a;color:var(--lime)}
 .awc svg{width:170px;height:170px}
 .awc h3{font-size:28px}
 @media(prefers-reduced-motion:no-preference){.awc svg.earned{animation:flip .9s cubic-bezier(.2,.8,.2,1)}@keyframes flip{from{transform:perspective(600px) rotateY(-200deg) scale(.6)}to{transform:none}}}
@@ -185,7 +208,7 @@ progress{width:100%;height:10px;accent-color:var(--lime)}
 .tabs a svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabs a.on{background:rgba(255,255,255,.1);color:var(--lime)}
 #toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--card2);padding:10px 12px 10px 18px;border-radius:99px;display:none;gap:12px;align-items:center;z-index:30;max-width:calc(100% - 24px);font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.5)}
-#toast button{min-height:34px;background:var(--lime);color:#000}
+#toast button{min-height:34px;background:var(--lime);color:#000;white-space:nowrap}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:40;width:100%;height:100%}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:5em}.stack td::before{content:attr(data-l);float:inline-start;width:4.6em;margin-inline-start:-5em;color:var(--mute)}.stack td.phase{padding-inline-start:0}.stack td.phase::before{display:none}}
 @media(max-width:380px){.wsum{grid-template-columns:110px minmax(0,1fr)}.wsum svg{width:110px;height:110px}}
@@ -310,6 +333,21 @@ progress{width:100%;height:10px;accent-color:var(--lime)}
  </div>
 </section>
 
+<!-- ================= INFO ================= -->
+<section id="info">
+ <h1>Info</h1>
+ <p class="sub">Stretches, foam roller and band work: how to do each one and when. Works offline.</p>
+ <h2>Post-run stretches</h2>
+ <div class="card"><div class="whenbox"><b>When:</b> right after every run, while you're still warm. The app offers it when you save a run. Hold each stretch, don't bounce: a mild pull, never pain. About 7 minutes.</div>
+  <button class="main" data-routine="stretch">Start stretches · 7 min</button><div id="ex-stretch"></div></div>
+ <h2>Foam roller</h2>
+ <div class="card"><div class="whenbox"><b>When:</b> in the evening after a run, or on rest days, 45–60 s per area. A quick pass (20–30 s each) also works as a warm-up before intervals or a tempo run. Roll slowly, breathe, and pause on tight spots. Never roll a joint, a bone or a fresh injury: for the left ankle, roll the calf above it, not the ankle itself.</div>
+  <button class="main" data-routine="roller">Start foam roller · 8 min</button><div id="ex-roller"></div></div>
+ <h2>Leg bands</h2>
+ <div class="card"><div class="whenbox"><b>When:</b> 2–3 times a week on Cindy, mobility or rest days, about 12 minutes. Band walks and bridges (5 min) also make a good warm-up before quality runs. The two ankle exercises can be done most days while the left ankle is sore. Skip the full set the day before a test or a long run.</div>
+  <button class="main" data-routine="bands">Start band workout · 12 min</button><div id="ex-bands"></div></div>
+</section>
+
 <!-- ================= HISTORY ================= -->
 <section id="history">
  <div class="row"><h1 class="grow">History</h1><button class="main" id="add-btn">Add session</button></div>
@@ -343,9 +381,24 @@ progress{width:100%;height:10px;accent-color:var(--lime)}
  <a href="#stats" id="n-stats"><svg viewBox="0 0 24 24"><path d="M5 20V12M10 20V6M15 20v-9M20 20V4"/></svg>Stats</a>
  <a href="#awards" id="n-awards"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 21l5-2.5 5 2.5-1.5-7"/></svg>Awards</a>
  <a href="#plan" id="n-plan"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Plan</a>
+ <a href="#info" id="n-info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>Info</a>
  <a href="#history" id="n-history"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>History</a>
 </nav>
 
+<div class="player" id="player" hidden role="dialog" aria-label="Exercise timer">
+ <div class="pl-top"><span class="pill" id="pl-count" style="margin:0"></span><b class="grow" id="pl-title" style="font:800 17px var(--round)"></b><button class="x" id="pl-close">Close</button></div>
+ <div class="pl-main" id="pl-main">
+  <div class="pl-fig" id="pl-fig"></div>
+  <h2 class="pl-name" id="pl-name"></h2>
+  <div class="pl-side" id="pl-side"></div>
+  <p class="pl-cue" id="pl-cue" dir="auto"></p>
+  <div class="pl-ring" id="pl-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#2c2c2e" stroke-width="10"/><circle id="pl-arc" cx="60" cy="60" r="52" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="0" style="stroke:var(--lime)"/></svg><div class="t"><div class="num" id="pl-time"></div><div class="sub" id="pl-phase"></div></div></div>
+  <button class="main" id="pl-repdone" hidden style="margin:14px auto;min-width:220px">Done, next</button>
+  <div class="sub" id="pl-upnext" style="text-align:center"></div>
+  <div class="row pl-ctl"><button class="x" id="pl-prev">Back</button><button class="main" id="pl-pause">Pause</button><button class="x" id="pl-next">Skip</button></div>
+ </div>
+ <div class="pl-done" id="pl-done" hidden><div class="num" style="font-size:64px;color:var(--lime)">Done</div><p id="pl-donemsg" style="margin:0"></p><button class="main" id="pl-finish" style="min-width:200px">Close</button></div>
+</div>
 <div class="sheet" id="logsheet" hidden><div>
  <div class="row"><h3 class="grow" id="f-title">Log a session</h3><button class="x" id="f-close">Close</button></div>
  <div class="chips" id="chips"></div>
@@ -413,7 +466,7 @@ const CINDY=w=>S('cindy','cindy','Cindy','3 slow pull-up sets, then 20 min of 5 
 const MOB=S('mobility','mobility','Mobility','Movement routine, plus calf raises 3 × 15 and single-leg balance',[['Time','~30 min']]);
 const STR=S('strength','strength','Strength','Home dumbbells: feet-elevated push-ups, floor press, shoulder press, Bulgarian split squats',[['Time','~45 min'],['Sets','3–4 each']]);
 const BLD=S('boulder','boulder','Bouldering','Climb for fun. Warm up fingers first, stop before your forearms are cooked',[['Time','1–2 h']]);
-const REST=S('rest','rest','Rest','A walk, or the 5-minute post-run stretches',[]);
+const REST=S('rest','rest','Rest','A walk, foam roller or band work (see Info)',[]);
 function easyRun(type,title,km,end,detail=''){const t3=targetAt(end.getTime()),lo=t3/3+60,hi=t3/3+85;
  return S('run',type,title,detail,[['Distance',km.toFixed(1)+' km'],['Pace',`${fmt(lo)}–${fmt(hi)}`],['HR','<150']],km,{lo,hi})}
 const repName=d=>d>=1000?d/1000+' km':d+' m';
@@ -711,7 +764,7 @@ function sessionLine(e){const st=statsOf(e).join(', ');return `${label(e)}${st?`
 function runText(e){const d=day(e.date),wi=weekIdx(d),k=kindOf(e.type),L=[];
  L.push(`New session from my 3K app. Please critique it.`);
  L.push(`${longDate(d)}${wi>=0?`, plan week ${ALL[wi].w} of 52 (${ALL[wi].phase}${ALL[wi].light?', lighter week':''})`:''}`);
- L.push(`Logged: ${sessionLine(e)}`);
+ L.push(`Logged: ${sessionLine(e)}`);if(store.checks[e.date]?.stretch)L.push('Did the post-run stretches.');
  if(wi>=0){const x=dayStatus(wi,Math.round((d-ALL[wi].start)/864e5)),s=x.s;
   const plan=s.kind==='rest'?'Rest day':`${s.title}${s.detail?` (${s.detail})`:''}${s.targets.length?`. Targets: ${s.targets.map(([l,v])=>`${l} ${v}`).join(', ')}`:''}`;
   L.push(`Planned that day: ${plan}${x.match&&x.match.id!==e.id?' (logged separately)':''}`);
@@ -789,7 +842,7 @@ function renderWeek(){
    ${s.detail?`<p class="wdd">${esc(s.detail)}</p>`:''}
    ${x.match?`<div class="did"><b>Logged:</b> <span class="meta">${statsOf(x.match).map(t=>`<span>${esc(t)}</span>`).join('')}</span>${x.match.note?`<div class="sub notetxt" dir="auto">${esc(x.match.note)}</div>`:''}${v?`<div class="${v[0]}">${esc(v[1])}</div>`:''}</div>`:''}
    ${x.others.length?`<div class="sub">Also: ${x.others.map(e=>esc(e.type==='misc'?`${label(e)} ${e.minutes||''} min`:label(e)+' '+statsOf(e)[0])).join(', ')}</div>`:''}
-   <div class="row"><button class="${x.match||s.kind==='rest'?'x':'main x'}" data-logday="${i}">${x.match?'Edit logged stats':s.kind==='rest'?'Log something anyway':'Log workout'}</button>${x.match?`<button class="x" data-ask="${esc(x.match.id)}">Ask Claude</button>`:''}${s.kind==='rest'||x.done?'':`<button class="x" data-miss="${i}" aria-pressed="${x.missed}">${x.missed?'Undo skip':'Skipped it'}</button>`}</div>`}
+   <div class="row"><button class="${x.match||s.kind==='rest'?'x':'main x'}" data-logday="${i}">${x.match?'Edit logged stats':s.kind==='rest'?'Log something anyway':'Log workout'}</button>${x.match?`<button class="x" data-ask="${esc(x.match.id)}">Ask Claude</button>`:''}${x.logs.some(e=>kindOf(e.type)==='run')?`<button class="x${x.ck.stretch?' on':''}" data-routine="stretch" data-ds="${x.ds}">${x.ck.stretch?'Stretched ✓':'Stretches'}</button>`:''}${s.kind==='rest'||x.done?'':`<button class="x" data-miss="${i}" aria-pressed="${x.missed}">${x.missed?'Undo skip':'Skipped it'}</button>`}</div>`}
   </li>`}).join('');
 }
 async function saveCfg(wi,counts,slots){await put('weeks','w'+wi,{counts,slots})}
@@ -944,13 +997,13 @@ f.addEventListener('submit',async ev=>{
   const asked=askNow&&k==='run'?askClaude({id,...o},true):null;
   await saving;$('logsheet').hidden=true;
   if(asked)asked.then(m=>{if(m)setTimeout(()=>toast((was?'Updated. ':'Saved. ')+m),50)});
-  if(isPR)showPR(eq3(o.km,o.sec),prevBest,id);
-  else if(!was){const after=wiD>=0?weekTotals(wiD):null;celebrate(after&&after.all[0]&&after.all[1]>=after.all[0]&&before<after.all[0],innerWidth/2,innerHeight*.4,ask)}else toast('Session updated',false,ask);
+  if(isPR)showPR(eq3(o.km,o.sec),prevBest,id,o.date);
+  else if(!was){const after=wiD>=0?weekTotals(wiD):null;celebrate(after&&after.all[0]&&after.all[1]>=after.all[0]&&before<after.all[0],innerWidth/2,innerHeight*.4,ask);if(k==='run')setTimeout(()=>showPostRun(id,o.date,askNow),700)}else toast('Session updated',false,ask);
   if(o.ankle===2)setTimeout(()=>toast('Ankle pain logged. If it repeats, see the physio before the next long run.',false,ask),isPR?2500:1200)}
  catch(e){toast('Not saved: '+(e.code||e.message))}
  $('f-save').disabled=false});
-function showPR(v,prev,id){const left=v-720;
- $('awcard').innerHTML=`<p class="good" style="margin:0;font:900 16px var(--round)">NEW PERSONAL RECORD</p><div class="recap"><div class="big" style="color:var(--lime);font-size:84px">${fmt(v)}</div></div><p style="margin:0">3 km equivalent, ${fmt(prev-v)} faster than your previous best.</p><p class="sub" style="margin:0 0 10px">${left>0?`${fmt(left)} left to 12:00.`:'That\'s the goal. 12:00.'}</p><button class="main" data-close="awsheet">Keep going</button>${id?`<button class="x" data-ask="${esc(id)}" style="margin-top:8px">Ask Claude about this run</button>`:''}`;
+function showPR(v,prev,id,ds){const left=v-720;
+ $('awcard').innerHTML=`<p class="good" style="margin:0;font:900 16px var(--round)">NEW PERSONAL RECORD</p><div class="recap"><div class="big" style="color:var(--lime);font-size:84px">${fmt(v)}</div></div><p style="margin:0">3 km equivalent, ${fmt(prev-v)} faster than your previous best.</p><p class="sub" style="margin:0 0 10px">${left>0?`${fmt(left)} left to 12:00.`:'That\'s the goal. 12:00.'}</p><button class="main" data-close="awsheet">Keep going</button>${ds?`<button class="x" data-routine="stretch" data-ds="${esc(ds)}" style="margin-top:8px">Start post-run stretches</button>`:''}${id?`<button class="x" data-ask="${esc(id)}" style="margin-top:8px">Ask Claude about this run</button>`:''}`;
  $('awsheet').hidden=false;chime([523,784,1047,1568],'triangle',.11);confetti(innerWidth/2,innerHeight*.35,180,['#c6f432','#ffe14d','#fff','#40b0ff'],1.5)}
 function celebrate(weekDone,x,y,act){
  if(weekDone){chime([523,659,784,1047,1319],'triangle',.12);confetti(innerWidth/2,innerHeight*.35,160,undefined,1.4);toast('Week complete. Every session done.',false,act)}
@@ -959,6 +1012,7 @@ function celebrate(weekDone,x,y,act){
 /* ================= events ================= */
 document.addEventListener('click',async ev=>{
  const t=ev.target;
+ const rt=t.closest('[data-routine]');if(rt){startRoutine(rt.dataset.routine,rt.dataset.ds);return}
  const cl=t.closest('[data-close]');if(cl){$(cl.dataset.close).hidden=true;autoRecap();return}
  if(t.classList.contains('sheet')){t.hidden=true;autoRecap();return}
  const chip=t.closest('[data-chip]');if(chip){$('f-type').value=chip.dataset.chip;if(!editing)$('f-min').value=defMin(kindOf(chip.dataset.chip));syncType();return}
@@ -987,7 +1041,7 @@ document.addEventListener('click',async ev=>{
  const e=t.closest('[data-edit]');if(e){const x=logArr().find(v=>v.id===e.dataset.edit);if(x)openForm({entry:x});return}
 });
 $('f-close').addEventListener('click',()=>{$('logsheet').hidden=true});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.sheet').forEach(s=>s.hidden=true)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&PL){plClose();return}if(e.key==='Escape')document.querySelectorAll('.sheet').forEach(s=>s.hidden=true)});
 $('wv-prev').addEventListener('click',()=>{if(viewW>0){viewW--;sel=null;renderWeek()}});
 $('wv-next').addEventListener('click',()=>{if(viewW<ALL.length-1){viewW++;sel=null;renderWeek()}});
 $('wv-now').addEventListener('click',()=>{viewW=Math.max(0,weekIdx(today0()));sel=null;renderWeek()});
@@ -1066,8 +1120,117 @@ $('h-file').addEventListener('change',async ev=>{
  ev.target.value='';
 });
 
+/* ================= stretches, foam roller, bands ================= */
+// Figures: stick drawings in a 120×90 box, floor at y≈85. l = body lines, h = target area (pink), hc = target circles,
+// band = resistance band (yellow, dashed), ar = movement arrows, hd = head.
+const FIGS={
+ calf:{hd:[89,18],wall:100,l:['68,48 84,26','84,27 98,31','68,48 80,63 82,82 89,82','68,48 40,80 47,82'],h:['55,63 41,79']},
+ soleus:{hd:[85,20],wall:100,l:['64,50 80,28','80,29 98,33','64,50 78,64 80,82 87,82','64,50 52,66 44,80 51,82'],h:['52,66 44,80']},
+ quad:{hd:[60,13],wall:88,l:['60,22 60,48','60,48 62,64 62,82 69,82','58,48 54,66 44,52','60,25 52,38 45,50','60,25 74,26 86,28'],h:['58,49 54,65']},
+ ham:{hd:[79,24],step:[80,71,30,14],l:['56,46 74,30','56,46 86,68','86,68 88,60','56,46 54,64 54,82 61,82','74,31 72,46 76,56'],h:['59,48 74,59']},
+ hipflex:{hd:[56,19],l:['56,54 56,27','56,54 76,62 76,82 83,82','56,54 42,80 26,81','56,30 66,44 74,58'],h:['55,57 43,78']},
+ fig4:{hd:[16,74],l:['24,78 58,78','58,78 66,54 84,58','58,78 50,58 66,56','28,77 46,66 62,58'],hc:[[58,76,8]]},
+ r_calf:{hd:[35,45],roller:[80,79,5],l:['50,79 96,73','96,73 98,66','50,79 38,52','38,54 26,80'],h:['70,76.5 90,74']},
+ r_ham:{hd:[33,43],roller:[64,79,5],l:['48,76 98,72','98,72 100,65','48,76 36,50','36,52 24,80'],h:['54,75.5 74,74']},
+ r_quad:{hd:[21,61],roller:[70,79,5],l:['30,66 62,71 84,74 102,79','30,66 30,81 18,81'],h:['62,71 84,74']},
+ r_glute:{hd:[43,39],roller:[56,79,5],l:['56,71 46,46','47,49 34,80','56,71 74,58 78,82','56,71 82,64 72,57'],hc:[[56,70,8]]},
+ r_back:{hd:[25,69],roller:[38,79,5],l:['36,73 62,77','62,77 76,58 84,82','36,73 32,60 27,66'],h:['36,73 48,75']},
+ b_walk:{hd:[60,15],l:['60,24 60,48','58,48 48,64 44,82','62,48 72,64 76,82','60,27 48,38 52,48','60,27 72,38 68,48'],hc:[[53,47,6],[67,47,6]],band:['46,75 74,75'],ar:[[88,56,108,56],[32,56,12,56]]},
+ b_bridge:{hd:[17,77],l:['26,79 56,58','56,58 76,52 80,82','26,79 50,82'],hc:[[56,59,7]],band:['74,45 70,59'],ar:[[60,46,60,32]]},
+ b_clam:{hd:[14,66],l:['24,72 58,72','24,72 16,78','58,74 72,82 86,80','58,70 74,56 86,76'],hc:[[58,71,7]],band:['74,60 72,80'],ar:[[84,52,80,40]]},
+ b_kick:{hd:[66,14],wall:88,l:['64,22 58,48','58,48 60,64 60,82 67,82','58,48 48,62 36,72','64,25 86,34'],hc:[[57,48,6]],band:['60,79 38,73'],ar:[[30,62,16,56]]},
+ b_evert:{hd:[30,40],post:112,l:['30,76 30,48','30,52 18,80','30,78 86,77','86,77 90,68'],hc:[[87,74,5]],band:['90,70 112,70'],ar:[[96,58,106,54]]},
+ b_press:{hd:[32,40],l:['32,77 36,48','35,52 54,62','32,78 86,77','86,77 93,72'],h:['62,77 80,77'],band:['54,62 95,70'],ar:[[100,60,108,66]]},
+};
+const arrowSVG=(x1,y1,x2,y2)=>{const a=Math.atan2(y2-y1,x2-x1),q=d=>`${(x2-5*Math.cos(a+d)).toFixed(1)},${(y2-5*Math.sin(a+d)).toFixed(1)}`;
+ return `<polyline points="${x1},${y1} ${x2},${y2}"/><polyline points="${q(.55)} ${x2},${y2} ${q(-.55)}"/>`};
+function figSVG(id,flip){const f=FIGS[id];if(!f)return '';const pl=a=>(a||[]).map(p=>`<polyline points="${p}"/>`).join('');let props='';
+ if(f.wall)props+=`<rect x="${f.wall}" y="4" width="5" height="81" rx="1" fill="#3a3a3c"/>`;
+ if(f.step)props+=`<rect x="${f.step[0]}" y="${f.step[1]}" width="${f.step[2]}" height="${f.step[3]}" rx="2" fill="#3a3a3c"/>`;
+ if(f.post)props+=`<rect x="${f.post}" y="60" width="5" height="25" rx="1" fill="#3a3a3c"/>`;
+ if(f.roller)props+=`<circle cx="${f.roller[0]}" cy="${f.roller[1]}" r="${f.roller[2]}" fill="#40b0ff"/>`;
+ return `<svg class="fig" viewBox="0 0 120 90" aria-hidden="true"><g${flip?' transform="translate(120 0) scale(-1 1)"':''}>`
+  +`<line x1="4" y1="85.5" x2="116" y2="85.5" stroke="#3a3a3c" stroke-width="2"/>${props}<g fill="none" stroke-linecap="round" stroke-linejoin="round">`
+  +`<g stroke="#d1d1d6" stroke-width="5">${pl(f.l)}</g>${(f.hc||[]).map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#ff5fa2" fill-opacity=".6"/>`).join('')}`
+  +`<g stroke="#ff5fa2" stroke-width="5.5">${pl(f.h)}</g><g stroke="#ffe14d" stroke-width="2.5" stroke-dasharray="4 3">${pl(f.band)}</g>`
+  +`<g stroke="#8e8e93" stroke-width="2">${(f.ar||[]).map(a=>arrowSVG(...a)).join('')}</g></g>`
+  +`<circle cx="${f.hd[0]}" cy="${f.hd[1]}" r="6.5" fill="#d1d1d6"/></g></svg>`}
+const EX={
+ calf:{name:'Calf stretch',sec:30,sides:1,cue:'Hands on a wall, back leg straight, heel down. Lean in until you feel the upper calf.'},
+ soleus:{name:'Low calf (soleus)',sec:30,sides:1,cue:'Same position, but bend the back knee. You feel it low, near the Achilles. Good for the left ankle.'},
+ quad:{name:'Standing quad',sec:30,sides:1,cue:'Hold a wall. Pull your heel to your bum, knees together, push the hip slightly forward.'},
+ ham:{name:'Hamstring',sec:30,sides:1,cue:'Heel on a low step, leg straight, toes up. Hinge forward from the hips with a long back.'},
+ hipflex:{name:'Hip flexor lunge',sec:30,sides:1,cue:'Kneel in a lunge. Squeeze the glute of the back leg and push that hip forward. Stay tall.'},
+ fig4:{name:'Figure-4 glute',sec:30,sides:1,cue:'On your back, ankle over the other knee. Pull the bottom thigh toward your chest.'},
+ r_calf:{name:'Calves',sec:45,sides:1,cue:'Roller under the calf, hands behind you, hips up. Roll from above the ankle to below the knee. Cross the other leg on top for more.'},
+ r_ham:{name:'Hamstrings',sec:45,sides:1,cue:'Roller under the back of the thigh. Roll from just above the knee to under the glute.'},
+ r_quad:{name:'Quads',sec:45,sides:1,cue:'Forearm plank, roller under the front of the thigh. Roll from the hip to just above the knee; turn a little out for the outer thigh.'},
+ r_glute:{name:'Glutes',sec:45,sides:1,cue:'Sit on the roller, ankle over the other knee, lean toward the crossed leg. Small, slow rolls.'},
+ r_back:{name:'Upper back',sec:60,cue:'Roller across the upper back, hands behind your head, hips down. Roll between the shoulder blades, not the lower back.'},
+ b_walk:{name:'Lateral band walk',reps:'2 × 12 steps each way',cue:'Band above the ankles. Half squat, feet hip-width. Step sideways without letting the knees cave in.'},
+ b_bridge:{name:'Banded glute bridge',reps:'2 × 15, hold 2 s at the top',cue:'Band above the knees, push the knees out. Squeeze the glutes and lift until knees, hips and shoulders line up.'},
+ b_clam:{name:'Clamshell',reps:'2 × 15 each side',cue:'On your side, knees bent, band above the knees. Feet together; lift the top knee without rolling the hips back.'},
+ b_kick:{name:'Standing kickback',reps:'2 × 12 each leg',cue:'Band around the ankles, hands on a wall. Push one leg back from the glute, knee straight, no arching the lower back.'},
+ b_evert:{name:'Ankle eversion',reps:'2 × 15 each foot, left first',cue:'Sit, band around the forefoot, tied to something heavy at the side. Turn the sole outward against the band, then slowly back. Strengthens the outer ankle.'},
+ b_press:{name:'Band ankle press',reps:'2 × 15 each foot',cue:'Legs straight, band around the ball of the foot, ends in your hands. Point the toes away slowly, return slowly.'},
+};
+const ROUT={
+ stretch:{name:'Post-run stretches',ready:5,steps:['calf','soleus','quad','ham','hipflex','fig4'],done:'Stretches done. Ticked for this run.'},
+ roller:{name:'Foam roller',ready:5,steps:['r_calf','r_ham','r_quad','r_glute','r_back'],done:'Rolled out. Your legs will thank you.'},
+ bands:{name:'Leg bands',ready:0,steps:['b_walk','b_bridge','b_clam','b_kick','b_evert','b_press'],done:'Band workout done. Strong hips, steady ankles.'},
+};
+const doseOf=e=>e.reps||`${e.sec} s${e.sides?' each side':''}`;
+function renderInfo(){for(const k in ROUT)$('ex-'+k).innerHTML=`<ul class="exl">${ROUT[k].steps.map(id=>{const e=EX[id];
+ return `<li>${figSVG(id)}<div><b>${esc(e.name)}</b><span class="dose">${esc(doseOf(e))}</span><p>${esc(e.cue)}</p></div></li>`}).join('')}</ul>`}
+// --- player ---
+const CIRC=326.73;let PL=null,plTimer=null,wake=null;
+function beep(f,len=.1){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
+ const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25,t+.01);
+ g.gain.exponentialRampToValueAtTime(.001,t+len+.15);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+len+.2)}catch{}try{navigator.vibrate&&navigator.vibrate(60)}catch{}}
+async function keepAwake(){try{wake=navigator.wakeLock?await navigator.wakeLock.request('screen'):null}catch{wake=null}}
+function letSleep(){try{wake&&wake.release()}catch{}wake=null}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&PL&&!$('player').hidden)keepAwake()});
+function startRoutine(k,ds){if(!ROUT[k])return;document.querySelectorAll('.sheet').forEach(s=>s.hidden=true);
+ const list=ROUT[k].steps.flatMap(id=>EX[id].sides?[{id,side:'Left side'},{id,side:'Right side',flip:1}]:[{id}]);
+ PL={k,ds:ds||iso(today0()),list,i:0};beep(660,.06);$('pl-main').hidden=false;$('pl-done').hidden=true;$('player').hidden=false;
+ plStep(0);keepAwake();clearInterval(plTimer);plTimer=setInterval(plTick,200)}
+function plStep(i){const s=PL.list[i],e=EX[s.id],R=ROUT[PL.k];Object.assign(PL,{i,paused:false,rem:0,last:null});
+ if(e.reps)PL.phase='reps';else{const r=R.ready&&!(s.side==='Right side')?R.ready:(R.ready?3:0);
+  PL.phase=r?'ready':'go';PL.dur=(r||e.sec)*1000;PL.end=Date.now()+PL.dur}
+ $('pl-fig').innerHTML=figSVG(s.id,s.flip);$('pl-name').textContent=e.name;$('pl-side').textContent=s.side||e.reps||'';$('pl-cue').textContent=e.cue;
+ $('pl-count').textContent=`${i+1}/${PL.list.length}`;$('pl-title').textContent=R.name;$('pl-pause').textContent='Pause';
+ const nx=PL.list[i+1];$('pl-upnext').textContent=nx?`Next: ${EX[nx.id].name}${nx.side?' · '+nx.side:''}`:'Last one';
+ $('pl-prev').disabled=i===0;plDraw()}
+function plDraw(){if(!PL)return;const reps=PL.phase==='reps';$('pl-ring').hidden=reps;$('pl-repdone').hidden=!reps;$('pl-pause').hidden=reps;if(reps)return;
+ const rem=PL.paused?PL.rem:Math.max(0,PL.end-Date.now());
+ $('pl-arc').style.strokeDashoffset=(CIRC*(1-rem/PL.dur)).toFixed(1);$('pl-arc').style.stroke=PL.phase==='ready'?'var(--yellow)':'var(--lime)';
+ $('pl-time').textContent=Math.ceil(rem/1000);$('pl-phase').textContent=PL.paused?'Paused':PL.phase==='ready'?'Get ready':'Hold'}
+function plTick(){if(!PL||PL.paused||PL.phase==='reps')return;const rem=PL.end-Date.now(),sec=Math.ceil(rem/1000);
+ if(PL.phase==='go'&&sec<=3&&sec>0&&sec!==PL.last){PL.last=sec;beep(880,.05)}
+ if(rem<=0){if(PL.phase==='ready'){const e=EX[PL.list[PL.i].id];Object.assign(PL,{phase:'go',dur:e.sec*1000,end:Date.now()+e.sec*1000,last:null});beep(1047,.18)}
+  else{plNext(true);return}}
+ plDraw()}
+function plNext(auto){if(PL.i+1>=PL.list.length){plFinish();return}if(auto)beep(784,.12);plStep(PL.i+1)}
+function plFinish(){clearInterval(plTimer);const R=ROUT[PL.k];$('pl-main').hidden=true;$('pl-done').hidden=false;$('pl-donemsg').textContent=R.done;
+ [784,988,1319].forEach((f,i)=>setTimeout(()=>beep(f,.12),i*140));confetti(innerWidth/2,innerHeight*.35,90);
+ if(PL.k==='stretch'){const ds=PL.ds;put('checks',ds,{...(store.checks[ds]||{}),stretch:true}).catch(()=>toast('Not saved. Try again.'))}}
+function plClose(){clearInterval(plTimer);PL=null;$('player').hidden=true;letSleep()}
+$('pl-close').addEventListener('click',plClose);$('pl-finish').addEventListener('click',plClose);
+$('pl-next').addEventListener('click',()=>{if(PL)plNext(false)});
+$('pl-repdone').addEventListener('click',()=>{if(PL)plNext(true)});
+$('pl-prev').addEventListener('click',()=>{if(PL&&PL.i>0)plStep(PL.i-1)});
+$('pl-pause').addEventListener('click',()=>{if(!PL)return;if(PL.paused){PL.paused=false;PL.end=Date.now()+PL.rem;$('pl-pause').textContent='Pause'}
+ else{PL.paused=true;PL.rem=Math.max(0,PL.end-Date.now());$('pl-pause').textContent='Resume'}plDraw()});
+function showPostRun(id,ds,asked){
+ $('awcard').innerHTML=`<p class="good" style="margin:0;font:900 16px var(--round)">RUN SAVED</p>${figSVG('calf')}<h3>Stretch now, while you're warm</h3>`
+  +`<p class="sub" style="margin:0">6 stretches, 30 s each side, about 7 minutes. Pictures and timers guide you.</p>`
+  +`<button class="main" data-routine="stretch" data-ds="${esc(ds)}" style="min-width:240px">Start stretches</button>`
+  +(asked?'':`<button class="x" data-ask="${esc(id)}" style="min-width:240px">Ask Claude about this run</button>`)
+  +`<button class="x" data-close="awsheet" style="min-width:240px">Later</button>`;
+ $('awsheet').hidden=false;clearTimeout(tt);$('toast').style.display='none'}
+
 /* ================= routing + offline ================= */
-const views=['week','stats','awards','plan','history'];
+const views=['week','stats','awards','plan','info','history'];
 function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'week';cur=v;
  for(const n of views){$(n).classList.toggle('on',n===v);$('n-'+n).classList.toggle('on',n===v)}
  document.querySelectorAll('.sheet').forEach(s=>s.hidden=true);window.scrollTo(0,0);
@@ -1081,7 +1244,7 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.(ai
  const sw=navigator.serviceWorker,had=!!sw.controller;let rl=false;
  sw.addEventListener('controllerchange',()=>{if(!had||rl)return;rl=true;const go=()=>{if($('logsheet').hidden)location.reload();else setTimeout(go,2000)};go()});
  sw.register('sw.js').then(r=>{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{})}}catch{}
-renderPlan();route();render();
+renderPlan();renderInfo();route();render();
 }
 </script>
 </body>
