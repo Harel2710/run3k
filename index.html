@@ -409,7 +409,7 @@ progress{width:100%;height:10px;accent-color:var(--lime)}
   <label>Date<input type="date" id="f-date" required></label>
   <label>Type<select id="f-type"></select></label>
   <label class="r">Distance (km)<input id="f-km" inputmode="decimal" placeholder="3.01"></label>
-  <label class="r">Time (mm:ss)<input id="f-time" inputmode="numeric" placeholder="17:33"></label>
+  <label class="r">Time (mm:ss)<input id="f-time" inputmode="numeric" placeholder="17:33" autocomplete="off"></label>
   <label class="r">Avg heart rate (BPM)<input id="f-hr" inputmode="numeric" placeholder="169"></label>
   <label class="cn full">What was it?<input id="f-name" placeholder="Padel, swimming, football…"></label>
   <label class="cr">Cindy rounds<input id="f-rounds" inputmode="numeric" placeholder="16"></label>
@@ -430,7 +430,9 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const fmt=s=>{if(s==null||!isFinite(s))return '–';s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${pad(m)}:${pad(x)}`:`${m}:${pad(x)}`};
-const parseTime=t=>{if(!t)return null;const p=t.trim().split(':').map(Number);if(p.some(isNaN))return null;return p.length===3?(p[0]>=6?p[0]*60+p[1]:p[0]*3600+p[1]*60+p[2]):p.length===2?p[0]*60+p[1]:p[0]*60};
+const digTime=d=>{d=String(d);if(d.length<3)return null;const s=+d.slice(-2),m=+d.slice(-4,-2),h=d.length>4?+d.slice(0,-4):0;return s<60&&(h?m<60:true)?h*3600+m*60+s:null};
+const fmtDigits=v=>{const d=v.replace(/\D/g,'').slice(0,6);return d.length<=2?d:d.length<=4?d.slice(0,-2)+':'+d.slice(-2):d.slice(0,-4)+':'+d.slice(-4,-2)+':'+d.slice(-2)};
+const parseTime=t=>{if(!t)return null;if(/^\d{3,6}$/.test(t.trim()))return digTime(t.trim());const p=t.trim().split(':').map(Number);if(p.some(isNaN))return null;return p.length===3?(p[0]>=6?p[0]*60+p[1]:p[0]*3600+p[1]*60+p[2]):p.length===2?p[0]*60+p[1]:p[0]*60};
 const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const day=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
@@ -542,7 +544,10 @@ function dayStatus(wi,i){const wk=ALL[wi],{slots}=cfgFor(wi),s=sessionOf(wk,slot
  if(!db){db=null;for(const c in store)store[c]=lsGet(LS+c,{});
   if(!Object.keys(store.log).length){const old=lsGet('run3k-log',[]);old.forEach(e=>{const {id,...o}=e;store.log[id]=o})}
   if(!Object.keys(store.log).length&&!lsGet('run3k-seeded',false)){try{const r=await fetch('seed.json',{cache:'no-store'});if(r.ok){const d=await r.json();for(const c in store)if(d[c]){store[c]=d[c];lsSet(LS+c,d[c])}lsSet('run3k-seeded',true)}}catch{}}
-  {let fx=0;for(const id in store.log){const e=store.log[id];if(e.sec>=6*3600&&e.sec%60===0&&kindOf(e.type)==='run'){e.sec/=60;fx=1}}if(fx)lsSet(LS+'log',store.log)}
+  {let fx=0;const v9=!lsGet('run3k-timefix9',false);for(const id in store.log){const e=store.log[id];if(kindOf(e.type)!=='run'||!e.sec)continue;
+   if(e.sec>=6*3600&&e.sec%60===0){const t=digTime(e.sec/60);if(t){e.sec=t;fx=1}}
+   else if(v9&&e.km>0&&e.sec/e.km>570){const t=digTime(e.sec);if(t&&t/e.km>=210&&t/e.km<=540){e.sec=t;fx=1}}}
+   if(fx)lsSet(LS+'log',store.log);lsSet('run3k-timefix9',true)}
   loaded=true;status('');render();return}
  const timer=setTimeout(()=>status('Your data can\'t be reached yet. Check your connection.'),10000);
  let first={};
@@ -1245,6 +1250,8 @@ function showPostRun(id,ds,asked){
   +(asked?'':`<button class="x" data-ask="${esc(id)}" style="min-width:240px">Ask Claude about this run</button>`)
   +`<button class="x" data-close="awsheet" style="min-width:240px">Later</button>`;
  $('awsheet').hidden=false;clearTimeout(tt);$('toast').style.display='none';fillPhotos()}
+
+$('f-time').addEventListener('input',e=>{const i=e.target,v=fmtDigits(i.value);if(v!==i.value)i.value=v});
 
 /* ================= run selfies (kept on this device, in IndexedDB) ================= */
 let postRun=null,selfieDs=null;const phURL={};
