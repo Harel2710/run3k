@@ -180,6 +180,9 @@ ul.days>li.ismissed .wt{color:var(--red)!important;opacity:.75}
 .pl-done{display:grid;justify-items:center;gap:10px;text-align:center;margin:auto}
 .x.on{background:#1f2a0a;color:var(--lime)}
 .awc svg{width:170px;height:170px}
+.selfthumb{display:block;padding:0;min-height:0;border-radius:14px;overflow:hidden;width:96px;height:96px;background:var(--card2)}
+.selfthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.awc img.selfbig{width:100%;max-width:340px;max-height:58vh;object-fit:contain;border-radius:18px}
 .awc h3{font-size:28px}
 @media(prefers-reduced-motion:no-preference){.awc svg.earned{animation:flip .9s cubic-bezier(.2,.8,.2,1)}@keyframes flip{from{transform:perspective(600px) rotateY(-200deg) scale(.6)}to{transform:none}}}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin:12px 0;scrollbar-width:none}
@@ -416,6 +419,7 @@ progress{width:100%;height:10px;accent-color:var(--lime)}
   <div class="row full"><button class="main" type="submit" id="f-save">Save session</button><button class="x" type="button" id="f-ask">Save and ask Claude</button></div>
  </form>
 </div></div>
+<input type="file" id="selfie-in" accept="image/*" capture="user" hidden>
 <div class="sheet" id="awsheet" hidden><div class="awc" id="awcard"></div></div>
 <canvas id="fx"></canvas>
 <div id="toast"><span id="t-msg"></span><button id="t-undo">Undo</button></div>
@@ -426,7 +430,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const fmt=s=>{if(s==null||!isFinite(s))return '–';s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${pad(m)}:${pad(x)}`:`${m}:${pad(x)}`};
-const parseTime=t=>{if(!t)return null;const p=t.trim().split(':').map(Number);if(p.some(isNaN))return null;return p.length===3?p[0]*3600+p[1]*60+p[2]:p.length===2?p[0]*60+p[1]:p[0]*60};
+const parseTime=t=>{if(!t)return null;const p=t.trim().split(':').map(Number);if(p.some(isNaN))return null;return p.length===3?(p[0]>=6?p[0]*60+p[1]:p[0]*3600+p[1]*60+p[2]):p.length===2?p[0]*60+p[1]:p[0]*60};
 const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const day=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const addDays=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
@@ -538,6 +542,7 @@ function dayStatus(wi,i){const wk=ALL[wi],{slots}=cfgFor(wi),s=sessionOf(wk,slot
  if(!db){db=null;for(const c in store)store[c]=lsGet(LS+c,{});
   if(!Object.keys(store.log).length){const old=lsGet('run3k-log',[]);old.forEach(e=>{const {id,...o}=e;store.log[id]=o})}
   if(!Object.keys(store.log).length&&!lsGet('run3k-seeded',false)){try{const r=await fetch('seed.json',{cache:'no-store'});if(r.ok){const d=await r.json();for(const c in store)if(d[c]){store[c]=d[c];lsSet(LS+c,d[c])}lsSet('run3k-seeded',true)}}catch{}}
+  {let fx=0;for(const id in store.log){const e=store.log[id];if(e.sec>=6*3600&&e.sec%60===0&&kindOf(e.type)==='run'){e.sec/=60;fx=1}}if(fx)lsSet(LS+'log',store.log)}
   loaded=true;status('');render();return}
  const timer=setTimeout(()=>status('Your data can\'t be reached yet. Check your connection.'),10000);
  let first={};
@@ -842,7 +847,8 @@ function renderWeek(){
    ${s.detail?`<p class="wdd">${esc(s.detail)}</p>`:''}
    ${x.match?`<div class="did"><b>Logged:</b> <span class="meta">${statsOf(x.match).map(t=>`<span>${esc(t)}</span>`).join('')}</span>${x.match.note?`<div class="sub notetxt" dir="auto">${esc(x.match.note)}</div>`:''}${v?`<div class="${v[0]}">${esc(v[1])}</div>`:''}</div>`:''}
    ${x.others.length?`<div class="sub">Also: ${x.others.map(e=>esc(e.type==='misc'?`${label(e)} ${e.minutes||''} min`:label(e)+' '+statsOf(e)[0])).join(', ')}</div>`:''}
-   <div class="row"><button class="${x.match||s.kind==='rest'?'x':'main x'}" data-logday="${i}">${x.match?'Edit logged stats':s.kind==='rest'?'Log something anyway':'Log workout'}</button>${x.match?`<button class="x" data-ask="${esc(x.match.id)}">Ask Claude</button>`:''}${x.logs.some(e=>kindOf(e.type)==='run')?`<button class="x${x.ck.stretch?' on':''}" data-routine="stretch" data-ds="${x.ds}">${x.ck.stretch?'Stretched ✓':'Stretches'}</button>`:''}${s.kind==='rest'||x.done?'':`<button class="x" data-miss="${i}" aria-pressed="${x.missed}">${x.missed?'Undo skip':'Skipped it'}</button>`}</div>`}
+   ${x.ck.selfie&&x.logs.some(e=>kindOf(e.type)==='run')?`<button class="selfthumb" data-photo="${x.ds}" aria-label="Run selfie"><img data-ph="${x.ds}" alt=""></button>`:''}
+   <div class="row"><button class="${x.match||s.kind==='rest'?'x':'main x'}" data-logday="${i}">${x.match?'Edit logged stats':s.kind==='rest'?'Log something anyway':'Log workout'}</button>${x.match?`<button class="x" data-ask="${esc(x.match.id)}">Ask Claude</button>`:''}${x.logs.some(e=>kindOf(e.type)==='run')?`<button class="x${x.ck.stretch?' on':''}" data-routine="stretch" data-ds="${x.ds}">${x.ck.stretch?'Stretched ✓':'Stretches'}</button>${x.ck.selfie?'':`<button class="x" data-selfie="${x.ds}">📸 Selfie</button>`}`:''}${s.kind==='rest'||x.done?'':`<button class="x" data-miss="${i}" aria-pressed="${x.missed}">${x.missed?'Undo skip':'Skipped it'}</button>`}</div>`}
   </li>`}).join('');
 }
 async function saveCfg(wi,counts,slots){await put('weeks','w'+wi,{counts,slots})}
@@ -956,7 +962,7 @@ function renderHistory(){
 
 /* ================= render ================= */
 let cur='week';
-function render(){renderAwards();renderWeek();if(cur==='stats')renderStats();if(cur==='history')renderHistory();autoRecap()}
+function render(){renderAwards();renderWeek();fillPhotos();if(cur==='stats')renderStats();if(cur==='history')renderHistory();autoRecap()}
 
 /* ================= log sheet ================= */
 const f=$('f');let editing=null,lastDeleted=null;
@@ -1013,6 +1019,12 @@ function celebrate(weekDone,x,y,act){
 document.addEventListener('click',async ev=>{
  const t=ev.target;
  const rt=t.closest('[data-routine]');if(rt){startRoutine(rt.dataset.routine,rt.dataset.ds);return}
+ const sfb=t.closest('[data-selfie]');if(sfb){pickSelfie(sfb.dataset.selfie);return}
+ const phb=t.closest('[data-photo]');if(phb){showPhoto(phb.dataset.photo);return}
+ const phs=t.closest('[data-phshare]');if(phs){const b=await phGet(phs.dataset.phshare).catch(()=>null);if(!b)return;const f=new File([b],`run-${phs.dataset.phshare}.jpg`,{type:'image/jpeg'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{})}else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click()}return}
+ const phd=t.closest('[data-phdel]');if(phd){const ds=phd.dataset.phdel;if(!confirm("Delete this selfie? It can't be undone."))return;
+  try{await phDel(ds);if(phURL[ds]){URL.revokeObjectURL(phURL[ds]);delete phURL[ds]}const c={...(store.checks[ds]||{})};delete c.selfie;await put('checks',ds,c);$('awsheet').hidden=true;toast('Selfie deleted')}catch{toast('Not deleted. Try again.')}return}
  const cl=t.closest('[data-close]');if(cl){$(cl.dataset.close).hidden=true;autoRecap();return}
  if(t.classList.contains('sheet')){t.hidden=true;autoRecap();return}
  const chip=t.closest('[data-chip]');if(chip){$('f-type').value=chip.dataset.chip;if(!editing)$('f-min').value=defMin(kindOf(chip.dataset.chip));syncType();return}
@@ -1222,12 +1234,41 @@ $('pl-prev').addEventListener('click',()=>{if(PL&&PL.i>0)plStep(PL.i-1)});
 $('pl-pause').addEventListener('click',()=>{if(!PL)return;if(PL.paused){PL.paused=false;PL.end=Date.now()+PL.rem;$('pl-pause').textContent='Pause'}
  else{PL.paused=true;PL.rem=Math.max(0,PL.end-Date.now());$('pl-pause').textContent='Resume'}plDraw()});
 function showPostRun(id,ds,asked){
- $('awcard').innerHTML=`<p class="good" style="margin:0;font:900 16px var(--round)">RUN SAVED</p>${figSVG('calf')}<h3>Stretch now, while you're warm</h3>`
+ const sf=(store.checks[ds]||{}).selfie;postRun={id,ds,asked};
+ $('awcard').innerHTML=`<p class="good" style="margin:0;font:900 16px var(--round)">RUN SAVED</p>`
+  +(sf?`<img class="selfbig" data-ph="${esc(ds)}" alt="Your run selfie" style="max-height:30vh"><p class="good" style="margin:0">Selfie saved ✓</p>`
+     :`<div style="font-size:64px;line-height:1">📸</div><h3>Selfie first</h3><p class="sub" style="margin:0">Snap one now, sweaty and proud. It's saved with this run.</p>`
+      +`<button class="main" data-selfie="${esc(ds)}" style="min-width:240px">Take a selfie</button>`)
+  +`${sf?figSVG('calf'):''}<h3 style="${sf?'':'font-size:20px;margin-top:10px'}">Then stretch, while you're warm</h3>`
   +`<p class="sub" style="margin:0">6 stretches, 30 s each side, about 7 minutes. Pictures and timers guide you.</p>`
-  +`<button class="main" data-routine="stretch" data-ds="${esc(ds)}" style="min-width:240px">Start stretches</button>`
+  +`<button class="${sf?'main':'x'}" data-routine="stretch" data-ds="${esc(ds)}" style="min-width:240px">Start stretches</button>`
   +(asked?'':`<button class="x" data-ask="${esc(id)}" style="min-width:240px">Ask Claude about this run</button>`)
   +`<button class="x" data-close="awsheet" style="min-width:240px">Later</button>`;
- $('awsheet').hidden=false;clearTimeout(tt);$('toast').style.display='none'}
+ $('awsheet').hidden=false;clearTimeout(tt);$('toast').style.display='none';fillPhotos()}
+
+/* ================= run selfies (kept on this device, in IndexedDB) ================= */
+let postRun=null,selfieDs=null;const phURL={};
+function phDB(){return new Promise((ok,no)=>{const r=indexedDB.open('run3k-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+async function phOp(mode,f){const d=await phDB();return new Promise((ok,no)=>{const t=d.transaction('p',mode),q=f(t.objectStore('p'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)})}
+const phGet=ds=>phOp('readonly',s=>s.get(ds)),phPut=(ds,b)=>phOp('readwrite',s=>s.put(b,ds)),phDel=ds=>phOp('readwrite',s=>s.delete(ds));
+async function phSrc(ds){if(phURL[ds])return phURL[ds];const b=await phGet(ds).catch(()=>null);if(!b)return null;return phURL[ds]=URL.createObjectURL(b)}
+function fillPhotos(){document.querySelectorAll('img[data-ph]').forEach(async im=>{if(im.getAttribute('src'))return;const u=await phSrc(im.dataset.ph);if(u)im.src=u})}
+async function shrink(file,max=1280){
+ const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(file)});
+ const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
+ c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);
+ return new Promise(ok=>c.toBlob(b=>ok(b||file),'image/jpeg',.85))}
+function pickSelfie(ds){selfieDs=ds;const i=$('selfie-in');i.value='';i.click()}
+$('selfie-in').addEventListener('change',async e=>{const f=e.target.files[0],ds=selfieDs;if(!f||!ds)return;
+ try{const b=await shrink(f);await phPut(ds,b);if(phURL[ds]){URL.revokeObjectURL(phURL[ds]);delete phURL[ds]}
+  await put('checks',ds,{...(store.checks[ds]||{}),selfie:true});chime([784,1175],'sine',.1);
+  if(!$('awsheet').hidden&&postRun&&postRun.ds===ds)showPostRun(postRun.id,ds,postRun.asked);else{$('awsheet').hidden=true;toast('Selfie saved');render()}}
+ catch{toast('Selfie not saved. Try again.')}});
+async function showPhoto(ds){const u=await phSrc(ds);
+ $('awcard').innerHTML=u?`<p class="sub" style="margin:0">${esc(longDate(new Date(ds+"T12:00")))}</p><img class="selfbig" src="${u}" alt="Run selfie">`
+  +`<div class="row" style="justify-content:center"><button class="main x" data-phshare="${esc(ds)}">Save or share</button><button class="x" data-selfie="${esc(ds)}">Retake</button><button class="x" data-phdel="${esc(ds)}">Delete</button></div><button class="x" data-close="awsheet">Close</button>`
+  :`<h3>Selfie not on this device</h3><p class="sub" style="margin:0">Selfies stay on the phone they were taken on.</p><div class="row" style="justify-content:center"><button class="main x" data-selfie="${esc(ds)}">Take one</button><button class="x" data-close="awsheet">Close</button></div>`;
+ postRun=null;$('awsheet').hidden=false}
 
 /* ================= routing + offline ================= */
 const views=['week','stats','awards','plan','info','history'];
