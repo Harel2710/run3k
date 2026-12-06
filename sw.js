@@ -1,6 +1,6 @@
 // Offline support. The page itself loads network-first (so the home-screen app always gets the latest version
 // when online, and falls back to the cached copy offline); icons and other files are served from the cache.
-const CACHE = 'run3k-v9';
+const CACHE = 'run3k-v10';
 const SHELL = ['./', './index.html', './seed.json', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

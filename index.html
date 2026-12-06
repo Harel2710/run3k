@@ -322,6 +322,7 @@ progress{width:100%;height:10px;accent-color:var(--lime)}
    <li><b>Easy</b>: you can talk in full sentences, heart rate under about 150. Each week shows its easy pace range.</li>
    <li><b>Tempo</b>: steady "comfortably hard", a few words at a time.</li>
    <li><b>Strides</b>: 100 m relaxed fast runs with a walk back.</li>
+   <li><b>Cadence (SPM)</b>: steps per minute, from your watch. Around 170–180 is typical for good runners. If yours is lower, take shorter, quicker steps; don't lengthen your stride.</li>
    <li>Keep hard runs (intervals, tempo, tests) apart, with an easy day or rest between them.</li>
    <li>Never make one run more than 10% longer than your longest run in the last 30 days.</li>
    <li>Every 4th week is lighter. If your legs feel heavy, swap that week's quality run for an easy run.</li>
@@ -411,6 +412,7 @@ progress{width:100%;height:10px;accent-color:var(--lime)}
   <label class="r">Distance (km)<input id="f-km" inputmode="decimal" placeholder="3.01"></label>
   <label class="r">Time (mm:ss)<input id="f-time" inputmode="numeric" placeholder="17:33" autocomplete="off"></label>
   <label class="r">Avg heart rate (BPM)<input id="f-hr" inputmode="numeric" placeholder="169"></label>
+  <label class="r">Cadence (SPM)<input id="f-spm" inputmode="numeric" placeholder="172"></label>
   <label class="cn full">What was it?<input id="f-name" placeholder="Padel, swimming, football…"></label>
   <label class="cr">Cindy rounds<input id="f-rounds" inputmode="numeric" placeholder="16"></label>
   <label class="cm">Minutes<input id="f-min" inputmode="numeric" value="20"></label>
@@ -514,8 +516,8 @@ const weekIdx=d=>ALL.findIndex(p=>d>=p.start&&d<addDays(p.start,7));
 
 /* ================= week layouts ================= */
 const RUNKEYS={0:[],1:['q'],2:['q','long'],3:['q','mid','long'],4:['q','x1','mid','long'],5:['q','x1','mid','x2','long'],6:['q','x1','x2','mid','x3','long'],7:['q','x1','x2','mid','x3','x4','long']};
-const RUNDAYS={0:[],1:[0],2:[0,4],3:[0,3,6],4:[0,2,4,6],5:[0,1,3,4,6],6:[0,1,2,3,4,6],7:[0,1,2,3,4,5,6]};
-const PREF={cindy:[1,4,2,5,3,6,0],strength:[5,2,1,4,3,6,0],boulder:[5,1,2,4,3,6,0],mobility:[2,5,1,4,3,6,0]};
+const RUNDAYS={0:[],1:[1],2:[1,6],3:[1,3,6],4:[1,3,5,6],5:[1,2,3,5,6],6:[0,1,2,3,4,6],7:[0,1,2,3,4,5,6]};
+const PREF={cindy:[0,4,2,5,3,6,1],strength:[5,2,1,4,3,6,0],boulder:[5,1,2,4,3,6,0],mobility:[2,5,1,4,3,6,0]};
 const CKEYS=['run','cindy','mobility','strength','boulder'];
 const DEFC={run:3,cindy:2,mobility:1,strength:0,boulder:0};
 function defaultSlots(c){const s=Array(7).fill(null),rk=RUNKEYS[c.run]||[];(RUNDAYS[c.run]||[]).forEach((d,i)=>s[d]='run:'+rk[i]);
@@ -544,6 +546,7 @@ function dayStatus(wi,i){const wk=ALL[wi],{slots}=cfgFor(wi),s=sessionOf(wk,slot
  if(!db){db=null;for(const c in store)store[c]=lsGet(LS+c,{});
   if(!Object.keys(store.log).length){const old=lsGet('run3k-log',[]);old.forEach(e=>{const {id,...o}=e;store.log[id]=o})}
   if(!Object.keys(store.log).length&&!lsGet('run3k-seeded',false)){try{const r=await fetch('seed.json',{cache:'no-store'});if(r.ok){const d=await r.json();for(const c in store)if(d[c]){store[c]=d[c];lsSet(LS+c,d[c])}lsSet('run3k-seeded',true)}}catch{}}
+  if(!lsGet('run3k-days2',false)){const wi=weekIdx(today0());let ch=0;for(const k in store.weeks){const n=+k.slice(1),c=store.weeks[k];if(n>=wi&&c&&c.counts){c.slots=defaultSlots({...DEFC,...(ALL[n]?.quota||{}),...c.counts});ch=1}}if(ch)lsSet(LS+'weeks',store.weeks);lsSet('run3k-days2',true)}
   {let fx=0;const v9=!lsGet('run3k-timefix9',false);for(const id in store.log){const e=store.log[id];if(kindOf(e.type)!=='run'||!e.sec)continue;
    if(e.sec>=6*3600&&e.sec%60===0){const t=digTime(e.sec/60);if(t){e.sec=t;fx=1}}
    else if(v9&&e.km>0&&e.sec/e.km>570){const t=digTime(e.sec);if(t&&t/e.km>=210&&t/e.km<=540){e.sec=t;fx=1}}}
@@ -822,7 +825,7 @@ function statsOf(e){const k=kindOf(e.type);
  if(k==='cindy')return[`${e.rounds??'–'} rounds`,`${e.minutes||20} min`];
  if(k==='misc')return[e.name||'Other workout',`${e.minutes||'–'} min`];
  if(k!=='run')return[`${e.minutes||'–'} min`];
- return[e.km?(+e.km).toFixed(2)+' km':'',e.sec?fmt(e.sec):'',e.km&&e.sec?pace(e.sec/e.km):'',e.hr?e.hr+' BPM':'',e.ankle===1?'ankle a bit sore':e.ankle===2?'ankle painful':''].filter(Boolean)}
+ return[e.km?(+e.km).toFixed(2)+' km':'',e.sec?fmt(e.sec):'',e.km&&e.sec?pace(e.sec/e.km):'',e.hr?e.hr+' BPM':'',e.spm?e.spm+' SPM':'',e.ankle===1?'ankle a bit sore':e.ankle===2?'ankle painful':''].filter(Boolean)}
 function renderWeek(){
  const wk=ALL[viewW],t=today0(),ti=iso(t),cur=Math.max(0,weekIdx(t));
  $('wv-kicker').textContent=(viewW===cur?'THIS WEEK · ':'')+`${nice(wk.start)} – ${nice(wk.end)}`.toUpperCase();
@@ -899,9 +902,12 @@ function renderStats(){
  $('c-pct').innerHTML=S1.P?`${Math.round(cp*100)}<small>%</small>${trend(cp,cp0)}`:'–';$('c-abs').innerHTML=`${S1.abs}${trend(S1.abs,S0.abs)}`;
  $('c-bars').innerHTML=['run','cindy','mobility','strength','boulder'].filter(k=>S1.plan[k]).map(k=>{const p=S1.plan[k],d=S1.done[k]||0;
   return `<div class="kbar"><div class="row">${icon(k,18)}<b class="grow" style="font-size:15px">${K[k].name}</b><span class="sub" style="font-weight:700">${d} / ${p}</span></div><div class="bar"><i style="width:${d/p*100}%;background:${K[k].c}"></i></div></div>`}).join('')||'<p class="sub">Nothing planned yet in this period.</p>';
+ const rr=logArr().filter(e=>kindOf(e.type)==='run'&&e.date>=iso(r[0])&&e.date<=iso(r[1])),avg=(f,a)=>{const v=a.map(f).filter(x=>x>0);return v.length?Math.round(v.reduce((x,y)=>x+y,0)/v.length):null};
+ const rr0=logArr().filter(e=>kindOf(e.type)==='run'&&e.date>=iso(pr[0])&&e.date<=iso(pr[1])),cad=avg(e=>+e.spm,rr),cad0=avg(e=>+e.spm,rr0),hra=avg(e=>+e.hr,rr);
  $('r-metrics').innerHTML=[['Distance',`${S1.km.toFixed(1)}<small>km</small>${trend(S1.km,S0.km)}`,'var(--blue)'],['Runs',`${S1.runs}${trend(S1.runs,S0.runs)}`,'var(--lime)'],
   ['Time running',S1.sec?fmt(S1.sec):'–','var(--yellow)'],['Easy runs at easy pace',S1.easyN?`${Math.round(S1.easyOk/S1.easyN*100)}<small>%</small>`:'–','var(--cyan)'],
-  ['Longest run',S1.longest?`${S1.longest.toFixed(1)}<small>km</small>`:'–','var(--pink)'],['Best 3 km',fmt(isFinite(S1.best)?S1.best:null)+(isFinite(S1.best)&&isFinite(S0.best)?trend(S1.best,S0.best,true):''),'var(--lime)']]
+  ['Longest run',S1.longest?`${S1.longest.toFixed(1)}<small>km</small>`:'–','var(--pink)'],['Best 3 km',fmt(isFinite(S1.best)?S1.best:null)+(isFinite(S1.best)&&isFinite(S0.best)?trend(S1.best,S0.best,true):''),'var(--lime)'],
+  ['Avg cadence',cad?`${cad}<small>spm</small>${cad0?trend(cad,cad0):''}`:'–','var(--cyan)'],['Avg heart rate',hra?`${hra}<small>bpm</small>`:'–','var(--pink)']]
   .map(([l,v,c])=>`<div><div class="sub">${l}</div><div class="num" style="color:${c}">${v}</div></div>`).join('');
  drawBars(r);
  $('cal').innerHTML=Array(r[0].getDay()).fill('<div class="f" style="visibility:hidden"></div>').join('')+S1.days.map(d=>`<div class="${d.cls}" title="${d.ds}"></div>`).join('');
@@ -980,7 +986,7 @@ const defMin=k=>({cindy:20,mobility:30,strength:45,boulder:90,misc:60})[k]||20;
 function openForm({entry=null,date=null,type='easy',km=null,title='Log a session'}={}){
  f.reset();editing=entry?entry.id:null;
  if(entry){$('f-date').value=entry.date;$('f-type').value=entry.type in TYPES?entry.type:'run';$('f-km').value=entry.km??'';$('f-time').value=entry.sec?fmt(entry.sec):'';
-  $('f-hr').value=entry.hr??'';$('f-rounds').value=entry.rounds??'';$('f-min').value=entry.minutes??defMin(kindOf(entry.type));$('f-note').value=entry.note??'';$('f-name').value=entry.name??'';title='Edit session'}
+  $('f-hr').value=entry.hr??'';$('f-spm').value=entry.spm??'';$('f-rounds').value=entry.rounds??'';$('f-min').value=entry.minutes??defMin(kindOf(entry.type));$('f-note').value=entry.note??'';$('f-name').value=entry.name??'';title='Edit session'}
  else{$('f-date').value=date||iso(new Date());$('f-type').value=type;if(km)$('f-km').value=km;$('f-min').value=defMin(kindOf(type))}
  setAnk(entry&&entry.ankle!=null?entry.ankle:null);
  $('f-title').textContent=title;$('f-save').textContent=entry?'Update session':'Save session';syncType();$('logsheet').hidden=false;growNote()}
@@ -996,7 +1002,7 @@ f.addEventListener('submit',async ev=>{
  const o={date:$('f-date').value,type,note:$('f-note').value.trim()};
  if(k==='cindy'){o.rounds=+$('f-rounds').value||null;o.minutes=+$('f-min').value||20}
  else if(k!=='run'){o.minutes=+$('f-min').value||defMin(k);if(k==='misc'){o.name=$('f-name').value.trim()||'Other workout'}}
- else{o.km=parseFloat($('f-km').value.replace(',','.'))||null;o.sec=parseTime($('f-time').value);o.hr=+$('f-hr').value||null;if(ankV!=null)o.ankle=ankV;
+ else{o.km=parseFloat($('f-km').value.replace(',','.'))||null;o.sec=parseTime($('f-time').value);o.hr=+$('f-hr').value||null;o.spm=+$('f-spm').value||null;if(ankV!=null)o.ankle=ankV;
   if(!o.km){$('f-km').focus();toast('Add the distance in km');return}}
  const id=editing||('m'+Date.now().toString(36)),was=!!editing;
  const wiD=weekIdx(day(o.date)),before=wiD>=0?weekTotals(wiD).all[1]:0,prevBest=bestAll();
