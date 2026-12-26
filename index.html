@@ -94,7 +94,7 @@ ul.days>li.ismissed .wt{color:var(--red)!important;opacity:.75}
 @keyframes spin{0%{transform:scale(.4) rotate(-180deg)}100%{transform:none}}
 .wd-top .grow{padding-right:44px}
 .editbar{position:sticky;top:max(8px,env(safe-area-inset-top));z-index:4;background:rgba(28,28,30,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:22px;padding:14px;margin:0 0 12px;border:1px solid var(--line)}
-.editbar:has(details[open]){position:static}
+.editbar:has(#ed-more[open]){position:static}
 #ed-more summary{cursor:pointer;margin-top:8px;font-weight:700;color:var(--blue);font-size:15px;list-style:none}
 #ed-more summary::-webkit-details-marker{display:none}
 #ed-more summary::after{content:' ▾'}#ed-more[open] summary::after{content:' ▴'}
@@ -119,10 +119,7 @@ ul.days>li.ismissed .wt{color:var(--red)!important;opacity:.75}
 .step button{width:36px;height:36px;min-height:36px;padding:0;font-size:22px;line-height:1;background:#3a3a3c}
 .step .n{font:800 20px var(--round);width:22px;text-align:center}
 /* lists */
-.list{list-style:none;padding:0;margin:0;display:grid;gap:10px}
-.list>li{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:22px;padding:14px 16px}
 .ico{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center}
-.list .num{font-size:26px}
 .when{font-size:15px;color:var(--mute);white-space:nowrap;align-self:flex-end}
 .acts{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
 /* stats */
@@ -160,14 +157,45 @@ ul.days>li.ismissed .wt{color:var(--red)!important;opacity:.75}
 .sheet>div{background:var(--card);border-radius:28px 28px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));max-width:620px;margin:0 auto;width:100%;max-height:92vh;overflow:auto}
 @media(prefers-reduced-motion:no-preference){.sheet>div{animation:up .28s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}}
 .awc{display:grid;justify-items:center;gap:8px;text-align:center}
-.fig{display:block;width:100%;height:auto}
+svg.fig{display:block;width:100%;height:auto;margin:0}
 .exl{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
 .exl li{display:grid;grid-template-columns:112px 1fr;gap:12px;align-items:center;background:var(--card2);border-radius:16px;padding:8px 12px 8px 8px}
 .exl .fig{background:#111;border-radius:12px}
 .exl b{font:800 17px var(--round)}.exl .dose{display:block;color:var(--lime);font:700 14px var(--round);margin-top:2px}
 .exl p{margin:4px 0 0;font-size:14px;line-height:1.35;color:var(--mute)}
-.whenbox{background:#0b2a2b;border-radius:14px;padding:10px 12px;font-size:15px;margin:0 0 12px}
-.whenbox b{color:var(--cyan)}
+.fold{background:var(--card);border-radius:22px;margin:0 0 12px;scroll-margin-top:max(12px,env(safe-area-inset-top));text-align:start;width:100%}
+.fold summary{display:flex;align-items:center;gap:14px;min-height:68px;padding:12px 16px;cursor:pointer;list-style:none;border-radius:22px;touch-action:manipulation}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary:active{background:var(--card2)}
+.fold summary:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.ftext{flex:1;display:grid;gap:2px}.ftext b{font:800 19px/1.2 var(--round)}
+.chev{flex:none;width:22px;height:22px;fill:none;stroke:var(--mute);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.fold[open]>summary .chev{transform:rotate(180deg)}
+.fbody{padding:4px 16px 18px}.fbody>p:first-child{margin-top:0}
+.fold .fold{background:none;border-radius:0;margin:0}
+.fold .fold summary{padding:10px 0;min-height:56px;border-radius:12px}.fold .fold .ftext b{font-size:17px}
+.fold .fold .fbody{padding:4px 0 16px}
+.awc .fold{background:var(--card2);margin:0}.awc svg.chev{width:22px;height:22px}.awc .stgrid button{background:var(--card)}
+.ffig{flex:none;width:84px}.ffig .fig{height:auto;margin:0;background:#111;border-radius:12px}
+.plain+.plain{margin-top:16px}
+.wkline{display:grid;grid-template-columns:4.6em 1fr;gap:6px 10px;font-size:16px;margin:0}.wkline dt{color:var(--mute)}.wkline dd{margin:0}
+.fold .now .ftext b{color:var(--lime)}
+.hrow .ico{width:42px;height:42px}
+.awhead{margin:28px 0 12px}.awhead h2{margin:0}
+/* stats cards: closed shows the main number and a small picture, open shows everything */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;grid-auto-flow:dense}
+.tile{margin:0}.tile.wide,.tile[open],.tiles:has(>[open]:not(.wide))>.tile{grid-column:1/-1}
+.tile summary{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:14px 16px 16px;height:100%}.tile[open] summary{height:auto}
+.thead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.thead b{font:800 17px/1.2 var(--round)}.thead .chev{width:18px;height:18px}
+.tile .num{font-size:32px;line-height:1.1}.tile .num small{margin-left:4px}.tile .facts .num{font-size:24px}.tile .metrics,.tile .focus,.tile .facts{margin-top:0}
+.tile .fbody .metrics{margin-top:14px}
+.tile[open] .peek{display:none}
+.trings{display:grid;grid-template-columns:104px minmax(0,1fr);gap:20px;align-items:center}.trings svg{width:104px;height:104px;display:block}
+.mini{display:flex;gap:4px;flex:1;min-height:44px;margin-top:12px}.mini span{flex:1;position:relative;background:var(--card2);border-radius:4px;overflow:hidden}.mini i{position:absolute;inset:auto 0 0;background:var(--blue);border-radius:4px}
+.dots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:12px;min-height:44px;align-content:center}.dots i{aspect-ratio:1;border-radius:50%;background:var(--card2)}.dots i.on{background:var(--lime)}
+.dots.quarter{grid-template-columns:none;grid-template-rows:repeat(7,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px}
+@media(prefers-reduced-motion:no-preference){.fold[open]>.fbody{animation:foldin .2s cubic-bezier(.2,.8,.2,1)}@keyframes foldin{from{opacity:0;transform:translateY(-6px)}}}
+@media(prefers-reduced-motion:reduce){.chev{transition:none}}
 .player{position:fixed;inset:0;z-index:40;background:#000;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 18px calc(16px + env(safe-area-inset-bottom));overflow:auto}
 .pl-top{display:flex;align-items:center;gap:10px}
 .pl-main{display:flex;flex-direction:column;flex:1;max-width:460px;width:100%;margin:0 auto}
@@ -190,7 +218,6 @@ ul.days>li.ismissed .wt{color:var(--red)!important;opacity:.75}
 .pl-done{display:grid;justify-items:center;gap:10px;text-align:center;margin:auto}
 .x.on{background:#1f2a0a;color:var(--lime)}
 .awc svg{width:170px;height:170px}
-.stg,.awc h3.stg{font-size:19px;margin:16px 0 8px;text-align:start;justify-self:start}
 .stgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;width:100%}
 .stgrid button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:8px 10px 12px;border-radius:16px;text-align:start;min-width:0}
 .stgrid .fig,.stfig .fig{height:auto;width:100%;margin:0;background:#111;border-radius:12px}
@@ -224,11 +251,6 @@ textarea.note{min-height:48px;font:17px/1.35 var(--text);resize:none;overflow:hi
 .notetxt{white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext;text-align:start}
 .full{grid-column:1/-1}
 /* plan */
-table{width:100%;border-collapse:collapse;font-size:15px}
-th,td{text-align:left;padding:10px 6px;border-top:1px solid var(--line);vertical-align:top}
-th{font-size:14px;color:var(--mute);font-weight:600}
-tr.now td{background:#26300d}
-td.phase{font:800 20px var(--round);color:var(--lime);padding-top:22px;border-top:0}
 ul.rules{margin:0;padding-left:20px;display:grid;gap:8px}
 progress{width:100%;height:10px;accent-color:var(--lime)}
 .toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:17px;color:var(--ink)}
@@ -242,7 +264,6 @@ progress{width:100%;height:10px;accent-color:var(--lime)}
 #toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--card2);padding:10px 12px 10px 18px;border-radius:99px;display:none;gap:12px;align-items:center;z-index:30;max-width:calc(100% - 24px);font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 #toast button{min-height:34px;background:var(--lime);color:#000;white-space:nowrap}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:40;width:100%;height:100%}
-@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:5em}.stack td::before{content:attr(data-l);float:inline-start;width:4.6em;margin-inline-start:-5em;color:var(--mute)}.stack td.phase{padding-inline-start:0}.stack td.phase::before{display:none}}
 @media(max-width:380px){.wsum{grid-template-columns:110px minmax(0,1fr)}.wsum svg{width:110px;height:110px}}
 </style>
 </head>
@@ -290,67 +311,73 @@ progress{width:100%;height:10px;accent-color:var(--lime)}
  <h1>Stats</h1>
  <div class="seg" role="tablist" id="seg"><button data-p="week" class="on">Week</button><button data-p="month">Month</button><button data-p="quarter">3 months</button></div>
  <p class="sub" id="st-range" style="margin:-4px 0 12px"></p>
- <div class="card">
-  <h3>Goal: 3 km in 12:00</h3>
+ <div class="tiles">
+ <details class="fold tile wide" data-fold="st:goal"><summary><div class="thead"><b>Goal: 3 km in 12:00</b><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div>
   <div class="metrics">
-   <div><div>Your best</div><div class="num" style="color:var(--lime)" id="g-best">–</div></div>
-   <div><div>Target for today</div><div class="num" style="color:var(--yellow)" id="g-tgt">–</div></div>
+   <div><div class="sub">Your best</div><div class="num" style="color:var(--lime)" id="g-best">–</div></div>
+   <div><div class="sub">Target for today</div><div class="num" style="color:var(--yellow)" id="g-tgt">–</div></div>
   </div>
-  <p id="g-verdict" style="margin:12px 0 0;font-weight:700"></p>
   <div class="bar"><i id="g-bar" style="width:0"></i></div>
-  <div class="row sub" style="justify-content:space-between;font-weight:700"><span>17:33</span><span id="g-pct"></span><span>12:00</span></div>
-  <p class="sub" id="g-proj" style="margin:10px 0 0"></p>
- </div>
- <div class="card">
-  <h3>Sessions done</h3>
-  <div class="metrics" style="grid-template-columns:repeat(2,minmax(0,1fr))">
-   <div><div>Completed</div><div class="num" style="color:var(--lime)" id="c-pct">–</div></div>
-   <div><div>Ab workouts</div><div class="num" style="color:var(--gold)" id="c-abs">–</div></div>
+  <div id="g-verdict" style="font-weight:700"></div>
+ </summary><div class="fbody">
+  <div class="row sub" style="justify-content:space-between;font-weight:700"><span>Start 17:33</span><span id="g-pct"></span><span>Goal 12:00</span></div>
+  <p class="sub" id="g-proj"></p>
+  <div class="fig tall"><svg id="chart" role="img" aria-label="3 km time over the year"></svg></div>
+  <p class="sub">Each run as an equivalent 3 km time. Dashed: the target path. Large dots: 3 km tests.</p>
+ </div></details>
+ <details class="fold tile wide" data-fold="st:done"><summary><div class="thead"><b>Sessions so far</b><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div>
+  <div class="trings"><svg id="c-rings" viewBox="0 0 200 200" role="img" aria-label="Sessions done"></svg><div class="wleg" id="c-leg"></div></div>
+ </summary><div class="fbody">
+  <div class="metrics">
+   <div><div class="sub">Completed</div><div class="num" style="color:var(--lime)" id="c-pct">–</div></div>
+   <div><div class="sub">Ab workouts</div><div class="num" style="color:var(--gold)" id="c-abs">–</div></div>
   </div>
   <div class="kbars" id="c-bars"></div>
- </div>
- <div class="card">
-  <h3>Running</h3>
-  <div class="metrics" id="r-metrics"></div>
+ </div></details>
+ <details class="fold tile" data-fold="st:run"><summary><div class="thead"><b>Running</b><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div>
+  <div class="num" style="color:var(--blue)" id="t-km"></div>
+  <div class="sub" id="t-kmprev"></div>
+  <div class="mini peek" id="t-bars" aria-hidden="true"></div>
+ </summary><div class="fbody">
   <div class="fig"><svg id="r-chart" role="img" aria-label="Distance per period"></svg></div>
- </div>
- <div class="card">
-  <h3>Consistency</h3>
-  <p class="sub" style="margin:4px 0 0">Lime: main session done. Red: skipped. Gold dot: ab workout.</p>
+  <div class="metrics" id="r-metrics"></div>
+ </div></details>
+ <details class="fold tile" data-fold="st:cal"><summary><div class="thead"><b>Days trained</b><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div>
+  <div class="num" style="color:var(--lime)" id="t-days"></div>
+  <div class="sub" id="t-daysprev"></div>
+  <div class="dots peek" id="t-dots" aria-hidden="true"></div>
+ </summary><div class="fbody">
   <div class="calh"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
   <div class="cal" id="cal"></div>
- </div>
- <div class="card">
-  <h3>Train more on</h3>
+  <p class="sub">Lime: main session done. Red: skipped. Gold dot: ab workout.</p>
+ </div></details>
+ <details class="fold tile wide" data-fold="st:focus"><summary><div class="thead"><b>Train more on</b><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div>
+  <div class="focus" id="focus-top"></div>
+ </summary><div class="fbody">
   <div class="focus" id="focus"></div>
- </div>
- <div class="card">
-  <h3>3 km over the year</h3>
-  <p class="sub">Each run as an equivalent 3 km time. Dashed: the target path. Large dots: 3 km tests.</p>
-  <div class="fig tall"><svg id="chart" role="img" aria-label="3 km time over the year"></svg></div>
- </div>
- <div class="card">
-  <h3>Fun facts</h3>
+ </div></details>
+ <details class="fold tile wide" data-fold="st:facts"><summary><div class="thead"><b>Fun facts</b><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div>
+  <div class="facts" id="fact-top"></div>
+ </summary><div class="fbody">
   <div class="facts" id="facts"></div>
+ </div></details>
  </div>
 </section>
 
 <!-- ================= AWARDS ================= -->
 <section id="awards">
- <h1>Awards</h1>
+ <div class="row"><h1 class="grow">Awards</h1><span class="sub" id="aw-count"></span></div>
  <div id="wall"></div>
- <p class="sub" id="aw-count"></p>
  <div id="aw"></div>
 </section>
 
 <!-- ================= PLAN ================= -->
 <section id="plan">
  <h1>Plan</h1>
- <p class="sub">Two goals: a half marathon under 2 hours in Be'er Sheva on 19 May 2027, then 3 km in 12:00 on 27 Nov 2027. Each week has a quota of sessions and suggested days; you can move them in Week.</p>
- <div class="banner"><b style="font:800 18px var(--round)">Check in with Claude</b><p style="margin:6px 0 12px">The app asks every 2 months. To adjust the plan sooner, send your results to Claude now. The text is also copied, so you can paste it into any chat.</p><a class="btn main" data-send href="https://claude.ai/new" target="_blank" rel="noopener">Send my results to Claude</a></div>
- <div class="card" style="margin-top:16px">
-  <h3>Rules</h3>
-  <ul class="rules">
+ <p class="sub" style="margin:6px 0 18px">Half marathon under 2 hours on 19 May 2027, then 3 km in 12:00 on 27 Nov 2027.</p>
+ <div id="plan-rows"></div>
+ <h2>Good to know</h2>
+ <details class="fold" data-fold="plan:rules"><summary><span class="ftext"><b>Running rules</b><span class="sub">Paces, long runs, when to back off</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="fbody"><ul class="rules">
    <li><b>Easy</b>: you can talk in full sentences, heart rate under about 150. Each week shows its easy pace range.</li>
    <li><b>Long run</b>: slower than feels natural. If your heart rate passes 150, slow down or walk a minute.</li>
    <li><b>Half marathon pace</b>: 5:41 per km. Tempo runs move down to it by spring.</li>
@@ -364,41 +391,24 @@ progress{width:100%;height:10px;accent-color:var(--lime)}
    <li>Travel or sick week: run easy twice, then continue. Don't try to catch up.</li>
    <li>See the physiotherapist if the left ankle hurts or clicks painfully, especially past 5 km.</li>
    <li>July to September: run early or late. Heat slows pace, so judge by effort.</li>
-  </ul>
- </div>
- <div class="card">
-  <h3>Week by week</h3>
-  <table class="stack"><thead><tr><th>Week</th><th>Quality run</th><th>Second run</th><th>Long run</th></tr></thead><tbody id="plan-rows"></tbody></table>
- </div>
+  </ul></div></details>
+ <details class="fold" data-fold="plan:claude"><summary><span class="ftext"><b>Check in with Claude</b><span class="sub">Adjust the plan to your results</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="fbody"><p class="sub">The app asks every 2 months. To adjust sooner, send your results now. The text is also copied, so you can paste it into any chat.</p><a class="btn main" data-send href="https://claude.ai/new" target="_blank" rel="noopener">Send my results to Claude</a></div></details>
 </section>
 
 <!-- ================= INFO ================= -->
 <section id="info">
  <h1>Info</h1>
- <p class="sub">Warm-up, stretches, foam roller and band work: how to do each one and when. Works offline.</p>
- <h2>Warm-up</h2>
- <div class="card"><div class="whenbox"><b>When:</b> before a test, race, intervals, tempo or fartlek. <span id="warm-tip"></span> Keep long, still stretches for after the run. Stop if you feel a sharp pain or a sudden pull.</div>
-  <div id="ex-warmup"></div></div>
- <h2>Fartlek timer</h2>
- <div class="card"><div class="whenbox"><b>When:</b> on fartlek days. Three buttons: 10 min warm-up, 1 min fast, 2 min slow. It beeps when time is up and waits for you to tap the next one.</div>
-  <button class="main" data-fartlek>Start fartlek</button></div>
- <h2>Post-run stretches</h2>
- <div class="card"><div class="whenbox"><b>When:</b> right after every run, while you're still warm. The app offers it when you save a run. Hold each stretch, don't bounce: a mild pull, never pain. Tap a stretch to see how it's done.</div>
-  <div id="ex-stretch"></div></div>
- <h2>Foam roller</h2>
- <div class="card"><div class="whenbox"><b>When:</b> in the evening after a run, or on rest days, 45–60 s per area. A quick pass (20–30 s each) also works as a warm-up before intervals or a tempo run. Roll slowly, breathe, and pause on tight spots. Never roll a joint, a bone or a fresh injury: for the left ankle, roll the calf above it, not the ankle itself.</div>
-  <button class="main" data-routine="roller">Start foam roller · 8 min</button><div id="ex-roller"></div></div>
- <h2>Leg bands</h2>
- <div class="card"><div class="whenbox"><b>When:</b> 2–3 times a week on Cindy, mobility or rest days, about 12 minutes. Band walks and bridges (5 min) also make a good warm-up before quality runs. The two ankle exercises can be done most days while the left ankle is sore. Skip the full set the day before a test or a long run.</div>
-  <button class="main" data-routine="bands">Start band workout · 12 min</button><div id="ex-bands"></div></div>
+ <p class="sub" style="margin:6px 0 18px">What are you about to do?</p>
+ <div id="info-list"></div>
 </section>
 
 <!-- ================= HISTORY ================= -->
 <section id="history">
  <div class="row"><h1 class="grow">History</h1><button class="main" id="add-btn">Add session</button></div>
- <ul class="list" id="all" style="margin-top:16px"></ul>
- <h2>Import from Apple Health</h2>
- <div class="card">
+ <div id="all" style="margin-top:18px"></div>
+ <h2>App and data</h2>
+ <details class="fold" data-fold="set:import"><summary><span class="ftext"><b>Import from Apple Health</b><span class="sub">Add past runs from a file</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="fbody">
+ <div class="plain">
   <ol style="margin:0 0 12px;padding-left:20px">
    <li>Health app → your picture (top right) → <b>Export All Health Data</b>.</li>
    <li>Save to <b>Files</b>, then tap <b>export.zip</b> to unzip it.</li>
@@ -408,16 +418,19 @@ progress{width:100%;height:10px;accent-color:var(--lime)}
   <p id="h-msg" class="sub"></p>
   <progress id="h-prog" value="0" max="1" hidden></progress>
  </div>
- <h2>Backup</h2>
- <div class="card">
+ </div></details>
+ <details class="fold" data-fold="set:backup"><summary><span class="ftext"><b>Backup</b><span class="sub">Copy or restore everything</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="fbody">
+ <div class="plain">
   <p class="sub" style="margin-top:0">Copy everything (sessions, ticks, week layouts) as text. Paste it back here, or into the other copy of the app, to restore.</p>
   <div class="row"><button class="x" id="bk-copy">Copy backup</button><button class="x" id="bk-restore">Restore from text</button></div>
   <textarea id="bk-text" placeholder="Paste a backup here, then tap Restore" style="margin-top:10px"></textarea>
  </div>
- <h2>Settings</h2>
- <div class="card"><label class="toggle">Sounds when you tick things off<input type="checkbox" id="snd"></label></div>
- <div class="card"><label>Link to your workout chat with Claude (optional)<input type="url" id="chat-url" inputmode="url" autocomplete="off" placeholder="https://claude.ai/chat/…"></label>
+ </div></details>
+ <details class="fold" data-fold="set:settings"><summary><span class="ftext"><b>Settings</b><span class="sub">Sounds, link to your workout chat</span></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="fbody">
+ <div class="plain"><label class="toggle">Sounds when you tick things off<input type="checkbox" id="snd"></label></div>
+ <div class="plain"><label>Link to your workout chat with Claude (optional)<input type="url" id="chat-url" inputmode="url" autocomplete="off" placeholder="https://claude.ai/chat/…"></label>
   <p class="sub" style="margin:8px 0 0">"Ask Claude" always copies the run for you. With a link here, it also opens that chat, so you only have to paste. Without one, open your workout chat and paste.</p></div>
+ </div></details>
 </section>
 </main>
 
@@ -497,6 +510,15 @@ const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const TYPES={easy:'Easy run',long:'Long run',intervals:'Intervals',tempo:'Tempo run',fartlek:'Fartlek',test:'Test or race',run:'Outdoor run',cindy:'Cindy',mobility:'Mobility',strength:'Strength',boulder:'Bouldering',misc:'Other workout'};
 const kindOf=t=>['cindy','mobility','strength','boulder','misc'].includes(t)?t:'run';
 const label=e=>e.type==='misc'?(e.name||'Other workout'):(TYPES[e.type]||'Outdoor run');
+// A fold is one short line that opens on tap. Its open/closed state survives re-renders.
+// solo: opening one closes the others beside it, so only one list is open at a time.
+const CHEV='<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+const foldOpen={};
+const fold=(key,title,meta,body,{open=false,solo=false,lead='',side='',cls=''}={})=>`<details class="fold ${cls}" data-fold="${esc(key)}"${solo?' data-solo':''}${(foldOpen[key]??open)?' open':''}><summary>${lead}<span class="ftext"><b>${title}</b>${meta?`<span class="sub">${meta}</span>`:''}</span>${side}${CHEV}</summary><div class="fbody">${body}</div></details>`;
+document.addEventListener('toggle',e=>{const f=e.target;if(!f.dataset?.fold)return;foldOpen[f.dataset.fold]=f.open;
+ if(!f.open||!f.hasAttribute('data-solo'))return;
+ for(const other of f.parentElement.children)if(other!==f&&other.hasAttribute('data-solo'))other.open=false;
+ if(f.getBoundingClientRect().top<0)f.scrollIntoView()},true);
 const K={run:{name:'Runs',c:'#c6f432',bg:'#1f2a0a'},cindy:{name:'Cindy',c:'#ffe14d',bg:'#2e2a0a'},mobility:{name:'Mobility',c:'#5ee6e8',bg:'#0b2a2b'},strength:{name:'Strength',c:'#ff9f0a',bg:'#2e1d05'},boulder:{name:'Bouldering',c:'#ff5fa2',bg:'#2e0f18'},misc:{name:'Other',c:'#40b0ff',bg:'#0a2236'},rest:{name:'Rest',c:'#8e8e93',bg:'#2c2c2e'}};
 const ICON={
  run:'<path d="M14.5 4.5h.01M8 9.5l3.5-2.5 3 1.5 1.5 3 3 1M12 8l-1.5 5.5 3.5 2.5-1 5M10.5 13.5L7 17H4"/><circle cx="15" cy="4.5" r="1.6"/>',
@@ -759,8 +781,9 @@ let awState={st:{},got:{}};
 function renderAwards(){
  const {st,got}=awState=evalAwards();medalN=0;
  const n=Object.keys(got).length;$('aw-count').textContent=`${n} of ${AW.length} earned`;
- $('aw').innerHTML=Object.entries(CAT).map(([k,c])=>`<h2>${c.name}</h2><div class="medals">${AW.filter(a=>a.cat===k).map(a=>{const e=!!got[a.id];
-  return `<button class="medal${e?'':' locked'}" data-aw="${a.id}">${medal(a,e)}<span class="mn">${esc(a.name)}</span><span class="sub">${esc(e?nice(day(got[a.id])):a.prog(st))}</span></button>`}).join('')}</div>`).join('');
+ $('aw').innerHTML=Object.entries(CAT).map(([k,c])=>{const list=AW.filter(a=>a.cat===k),have=list.filter(a=>got[a.id]).length;
+  return `<div class="row awhead"><h2 class="grow">${c.name}</h2><span class="sub">${have} of ${list.length}</span></div><div class="medals">${list.map(a=>{const e=!!got[a.id];
+   return `<button class="medal${e?'':' locked'}" data-aw="${a.id}">${medal(a,e)}<span class="mn">${esc(a.name)}</span><span class="sub">${esc(e?nice(day(got[a.id])):a.prog(st))}</span></button>`}).join('')}</div>`}).join('');
  if(loaded){const seen=lsGet('run3k-seen',null),ids=Object.keys(got);
   if(seen){const fresh=ids.filter(i=>!seen.includes(i));if(fresh.length){setTimeout(()=>{const a=AW.find(x=>x.id===fresh[0]);
    if($('awsheet').hidden){openAward(fresh[0],true);if(fresh.length>1)toast(`+${fresh.length-1} more new award${fresh.length>2?'s':''}`)}else setTimeout(()=>toast(`New award: ${a.name}${fresh.length>1?` +${fresh.length-1}`:''}`),2600)},350)}}
@@ -937,10 +960,11 @@ function rangeFor(p){const t=today0();
  if(p==='month'){return[new Date(t.getFullYear(),t.getMonth(),1),new Date(t.getFullYear(),t.getMonth()+1,0)]}
  const e=addDays(t,6-t.getDay());return[addDays(e,-90),e]}
 function prevRange([a,b]){const len=Math.round((b-a)/864e5)+1;return[addDays(a,-len),addDays(a,-1)]}
-function periodStats([a,b]){const t=today0(),st={plan:{},done:{},missed:0,abs:0,km:0,sec:0,runs:0,longest:0,easyN:0,easyOk:0,best:Infinity,maxR:0,cindyAim:16,days:[]};
+function periodStats([a,b]){const t=today0(),extra={},st={plan:{},done:{},missed:0,abs:0,km:0,sec:0,runs:0,longest:0,easyN:0,easyOk:0,best:Infinity,maxR:0,cindyAim:16,days:[]};
  for(let d=a;d<=b;d=addDays(d,1)){const ds=iso(d),wi=weekIdx(d);let cls='';
   if(d>t||wi<0){st.days.push({ds,cls:d>t?'f':''});continue}
   const x=dayStatus(wi,d.getDay());if(x.abs){st.abs++;cls+=' a'}
+  for(const e of x.others){const k=kindOf(e.type);extra[k]=(extra[k]||0)+1}
   if(x.s.kind!=='rest'){const k=x.s.kind;st.plan[k]=(st.plan[k]||0)+1;if(x.done){st.done[k]=(st.done[k]||0)+1;cls+=' d'}else if(x.missed){st.missed++;cls+=' m'}else cls+=' p';if(k==='cindy')st.cindyAim=x.s.aim}
   st.days.push({ds,cls})}
  const as=iso(a),bs=iso(b);
@@ -948,6 +972,8 @@ function periodStats([a,b]){const t=today0(),st={plan:{},done:{},missed:0,abs:0,
   if(k==='run'&&e.km>0){st.runs++;st.km+=+e.km;st.longest=Math.max(st.longest,+e.km);if(e.sec>0){st.sec+=e.sec;if(timed(e))st.best=Math.min(st.best,eq3(e.km,e.sec));
    if(e.type==='easy'||e.type==='long'){st.easyN++;if(e.sec/e.km>=targetAt(day(e.date).getTime())/3+60)st.easyOk++}}}
   if(k==='cindy')st.maxR=Math.max(st.maxR,+e.rounds||0)}
+ // like the Week screen: a session done on another day still counts toward its type
+ for(const k in st.plan)st.done[k]=Math.min(st.plan[k],(st.done[k]||0)+(extra[k]||0));
  const sum=o=>Object.values(o).reduce((x,y)=>x+y,0);st.P=sum(st.plan);st.D=sum(st.done);return st}
 function bestAll(){return logArr().filter(timed).reduce((m,e)=>Math.min(m,eq3(e.km,e.sec)),Infinity)}
 function projection(){const pts={};
@@ -977,6 +1003,19 @@ function renderStats(){
   ['Longest run',S1.longest?`${S1.longest.toFixed(1)}<small>km</small>`:'–','var(--pink)'],['Best 3 km',fmt(isFinite(S1.best)?S1.best:null)+(isFinite(S1.best)&&isFinite(S0.best)?trend(S1.best,S0.best,true):''),'var(--lime)'],
   ['Avg cadence',cad?`${cad}<small>spm</small>${cad0?trend(cad,cad0):''}`:'–','var(--cyan)'],['Avg heart rate',hra?`${hra}<small>bpm</small>`:'–','var(--pink)']]
   .map(([l,v,c])=>`<div><div class="sub">${l}</div><div class="num" style="color:${c}">${v}</div></div>`).join('');
+ // the small previews on the closed cards
+ const kinds={run:['Runs','lime'],cindy:['Cindy','yellow'],other:['Other','cyan']},count=(o,k)=>k==='other'?Object.entries(o).reduce((n,[x,v])=>x==='run'||x==='cindy'?n:n+v,0):o[k]||0;
+ const parts=Object.keys(kinds).map(k=>[...kinds[k],count(S1.done,k),count(S1.plan,k)]);
+ $('c-rings').innerHTML=ring(parts.map(([,,d,p])=>p?d/p:0))+`<text x="100" y="108" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">${S1.D}/${S1.P}</text>`;
+ $('c-leg').innerHTML=parts.map(([name,color,d,p])=>`<div><span>${name}</span><b style="color:var(--${color})">${d}/${p}</b></div>`).join('');
+ const before={week:'Last week',month:'Month before',quarter:'3 months before'}[period];
+ const trained=(st,[a,b])=>new Set([...st.days.filter(d=>/ d/.test(d.cls)).map(d=>d.ds),...logArr().map(e=>e.date).filter(x=>x>=iso(a)&&x<=iso(b))]);
+ const days1=trained(S1,r);
+ $('t-km').innerHTML=`${S1.km.toFixed(1)}<small>km</small>`;$('t-kmprev').textContent=`${before}: ${S0.km.toFixed(1)}`;
+ $('t-days').innerHTML=`${days1.size}<small>${days1.size===1?'day':'days'}</small>`;$('t-daysprev').textContent=`${before}: ${trained(S0,pr).size}`;
+ const bars=kmBuckets(r),top=Math.max(1,...bars.map(k=>k.v));
+ $('t-bars').innerHTML=bars.map(k=>`<span><i style="height:${k.v?Math.max(8,k.v/top*100):0}%"></i></span>`).join('');
+ $('t-dots').className='dots peek '+period;$('t-dots').innerHTML=(period==='week'?'':'<i style="visibility:hidden"></i>'.repeat(r[0].getDay()))+S1.days.map(d=>`<i${days1.has(d.ds)?' class="on"':''}></i>`).join('');
  drawBars(r);
  $('cal').innerHTML=Array(r[0].getDay()).fill('<div class="f" style="visibility:hidden"></div>').join('')+S1.days.map(d=>`<div class="${d.cls}" title="${d.ds}"></div>`).join('');
  // focus
@@ -991,7 +1030,8 @@ function renderStats(){
  const daysSoFar=S1.days.filter(d=>d.cls!=='f'&&d.cls!=='').length;
  if(daysSoFar>=5&&S1.abs===0)F.push(['Core','No ab workouts yet in this period. Two short ones a week is enough.']);
  if(!F.length)F.push(['Keep going','Everything is on track. Don\'t add more; consistency is what gets you to 12:00.']);
- $('focus').innerHTML=F.slice(0,3).map(([h,b],i)=>`<div><b class="n">${i+1}</b><div><b>${h}</b><div class="sub">${esc(b)}</div></div></div>`).join('');
+ const tips=F.slice(0,3).map(([h,b],i)=>`<div><b class="n">${i+1}</b><div><b>${h}</b><div class="sub">${esc(b)}</div></div></div>`);
+ $('focus-top').innerHTML=tips[0];$('focus').innerHTML=tips.slice(1).join('')||'<p class="sub">Nothing else needs work right now.</p>';
  // fun facts (all time)
  const all=logArr(),km=all.filter(e=>kindOf(e.type)==='run').reduce((a,e)=>a+(+e.km||0),0),rounds=all.filter(e=>e.type==='cindy').reduce((a,e)=>a+(+e.rounds||0),0);
  const next=PLACES.find(([d])=>d>km),last=[...PLACES].reverse().find(([d])=>d<=km);
@@ -999,14 +1039,17 @@ function renderStats(){
  const facts=[[`${km.toFixed(1)}<small>km</small>`,last?`run in total: past ${last[1]} from Be'er Sheva, in a straight line${next?`. ${(next[0]-km).toFixed(0)} km more to ${next[1]}.`:'.'}`:`run in total. ${next?`${(next[0]-km).toFixed(0)} km more and you've covered Be'er Sheva to ${next[1]} in a straight line.`:''}`],
   [`${rounds*5}`,`pull-ups, ${rounds*10} push-ups and ${rounds*15} squats through Cindy.`],
   [`${(km/42.195).toFixed(2)}`,`marathons' worth of running.`],[`${absAll}`,`ab workouts pinned to your weeks.`]];
- $('facts').innerHTML=facts.map(([n,t])=>`<div><span class="num">${n}</span><span>${t}</span></div>`).join('');
+ const factRows=facts.map(([n,t])=>`<div><span class="num">${n}</span><span>${t}</span></div>`);
+ $('fact-top').innerHTML=factRows[0];$('facts').innerHTML=factRows.slice(1).join('');
  drawGoal();
 }
-function drawBars([a,b]){const svg=$('r-chart'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
- const buckets=[];if(period==='week'){for(let i=0;i<7;i++){const d=addDays(a,i);buckets.push({a:d,b:d,l:DOW[i][0]})}}
+// Km per day (week view) or per week (longer views).
+function kmBuckets([a,b]){const buckets=[];if(period==='week'){for(let i=0;i<7;i++){const d=addDays(a,i);buckets.push({a:d,b:d,l:DOW[i][0]})}}
  else{for(let d=addDays(a,-a.getDay());d<=b;d=addDays(d,7))buckets.push({a:d,b:addDays(d,6),l:nice(d).split(' ')[0]})}
  for(const k of buckets){const as=iso(k.a),bs=iso(k.b);k.v=logArr().filter(e=>kindOf(e.type)==='run'&&e.date>=as&&e.date<=bs).reduce((s,e)=>s+(+e.km||0),0)}
- const max=Math.max(5,...buckets.map(k=>k.v)),m={l:28,r:6,t:16,b:22},bw=(W-m.l-m.r)/buckets.length;
+ return buckets}
+function drawBars(range){const svg=$('r-chart'),W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+ const buckets=kmBuckets(range),max=Math.max(5,...buckets.map(k=>k.v)),m={l:28,r:6,t:16,b:22},bw=(W-m.l-m.r)/buckets.length;
  let g='';for(let v=0;v<=max;v+=max>20?10:5){const y=m.t+(1-v/max)*(H-m.t-m.b);g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="#2c2c2e"/><text x="${m.l-5}" y="${y+4}" text-anchor="end" font-size="11" fill="#8e8e93">${v}</text>`}
  buckets.forEach((k,i)=>{const h=k.v/max*(H-m.t-m.b),x=m.l+i*bw+bw*.18,w=bw*.64,y=H-m.b-h;
   if(k.v)g+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(6,w/2)}" fill="#40b0ff"/>${bw>26?`<text x="${x+w/2}" y="${y-4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${k.v.toFixed(1)}</text>`:''}`;
@@ -1029,14 +1072,24 @@ function drawGoal(){const svg=$('chart'),W=svg.clientWidth,H=svg.clientHeight;if
 const ro=new ResizeObserver(()=>{if(cur==='stats'){drawBars(rangeFor(period));drawGoal()}});ro.observe($('r-chart'));ro.observe($('chart'));
 
 /* ================= plan + history ================= */
-function renderPlan(){const now=today0();let last='';
- $('plan-rows').innerHTML=PLAN.map(p=>{let h='';if(p.phase!==last){last=p.phase;h=`<tr><td class="phase" colspan="4">${esc(p.phase)}</td></tr>`}
-  const c=now>=p.start&&now<addDays(p.start,7);
-  return h+`<tr class="${c?'now':''}"><td data-l="Week"><b>${p.w}</b> <span class="sub">${nice(p.start)}</span>${p.light?'<span class="pill">light</span>':''}${p.test?`<span class="pill lime">${p.test}</span>`:''}</td><td data-l="Quality">${esc(txt(p.runs.q))}</td><td data-l="Second">${esc(txt(p.runs.mid))}</td><td data-l="Long">${esc(txt(p.runs.long))}</td></tr>`}).join('')}
+function renderPlan(){const now=today0(),phases=[];
+ for(const p of PLAN){if(phases.at(-1)?.name!==p.phase)phases.push({name:p.phase,weeks:[]});phases.at(-1).weeks.push(p)}
+ const isNow=p=>now>=p.start&&now<addDays(p.start,7);
+ $('plan-rows').innerHTML=phases.map(({name,weeks})=>{const a=weeks[0],b=weeks.at(-1),current=weeks.some(isNow);
+  return fold('phase:'+a.w,esc(name),`${a.w===b.w?`Week ${a.w}`:`Weeks ${a.w}–${b.w}`} · ${nice(a.start)} to ${nice(addDays(b.start,6))}`,weeks.map(p=>{
+    const {q,mid,long}=p.runs,tag=p.test?`<span class="pill lime">${p.test}</span>`:p.light?'<span class="pill">light</span>':'';
+    return `<div${isNow(p)?' class="now"':''}>${fold('week:'+p.w,`Week ${p.w} · ${nice(p.start)}`,esc([q,mid,long].map(r=>r.title).join(', ')),
+     `<dl class="wkline"><dt>Mon</dt><dd>${esc(txt(q))}</dd><dt>Wed</dt><dd>${esc(txt(mid))}</dd><dt>Sat</dt><dd>${esc(txt(long))}</dd></dl>`,{side:tag})}</div>`}).join(''),
+   {open:current,side:current?'<span class="pill lime">now</span>':''})}).join('')}
 function renderHistory(){
  const L=logArr().sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
- $('all').innerHTML=L.map(e=>{const k=kindOf(e.type),st=statsOf(e);
-  return `<li><div class="ico" style="background:${K[k].bg}">${icon(k)}</div><div class="grow"><div>${esc(label(e))}</div><div class="num" style="color:${K[k].c}">${esc(st[0]||'–')}</div>${st.length>1?`<div class="sub meta">${st.slice(1).map(s=>`<span>${esc(s)}</span>`).join('')}</div>`:''}${e.note?`<div class="sub notetxt" dir="auto">${esc(e.note)}</div>`:''}<div class="acts"><button class="x" data-ask="${esc(e.id)}">Ask Claude</button><button class="x" data-edit="${esc(e.id)}">Edit</button><button class="x" data-del="${esc(e.id)}">Delete</button></div></div><div class="when">${esc(nice(day(e.date)))}</div></li>`}).join('')||'<li><div class="grow sub">No sessions yet. Log one from the Week tab.</div></li>';
+ const months=[];
+ for(const e of L){const m=e.date.slice(0,7);if(months.at(-1)?.m!==m)months.push({m,list:[]});months.at(-1).list.push(e)}
+ $('all').innerHTML=months.map(({m,list},i)=>{const km=list.reduce((a,e)=>a+(kindOf(e.type)==='run'?+e.km||0:0),0);
+  return fold('month:'+m,day(m+'-01').toLocaleDateString('en-GB',{month:'long',year:'numeric'}),`${list.length} session${list.length>1?'s':''}${km?`, ${km.toFixed(1)} km`:''}`,list.map(e=>{const k=kindOf(e.type),st=statsOf(e);
+   return fold('log:'+e.id,esc(label(e)),`<span style="color:${K[k].c};font-weight:700">${esc(st[0]||'–')}</span> · ${esc(nice(day(e.date)))}`,
+    `${st.length>1?`<div class="meta">${st.slice(1).map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:''}${e.note?`<div class="sub notetxt" dir="auto">${esc(e.note)}</div>`:''}<div class="acts"><button class="x" data-ask="${esc(e.id)}">Ask Claude</button><button class="x" data-edit="${esc(e.id)}">Edit</button><button class="x" data-del="${esc(e.id)}">Delete</button></div>`,
+    {cls:'hrow',lead:`<span class="ico" style="background:${K[k].bg}">${icon(k)}</span>`})}).join(''),{open:i===0})}).join('')||'<p class="sub">No sessions yet. Tap Add session to log the first one.</p>';
  $('snd').checked=soundOn();if(document.activeElement!==$('chat-url'))$('chat-url').value=store.settings.main?.chatUrl||''}
 
 /* ================= render ================= */
@@ -1347,17 +1400,17 @@ const EX={
  b_press:{name:'Band ankle press',reps:'2 × 15 each foot',cue:'Legs straight, band around the ball of the foot, ends in your hands. Point the toes away slowly, return slowly.'},
 };
 const STRETCHES={'Legs':['calf','soleus','quad','ham','hipflex','fig4'],'Neck, shoulders and upper back':['neck_side','neck_diag','sh_cross','sh_tri','ub_hug','ub_thread']};
-const WARMUP={'1. Warm up':['w_jog','w_arms'],'2. Mobility':['w_swf','w_sws','w_lunge','w_side','w_bridge','w_squat','w_ankle','w_calf'],'3. Running drills':['w_pogo','w_high','w_ask','w_bsk','w_butt','w_bound'],'4. Get fast':['w_stride']};
+const WARMUP={'Start easy':['w_jog','w_arms'],'Mobility':['w_swf','w_sws','w_lunge','w_side','w_bridge','w_squat','w_ankle','w_calf'],'Running drills':['w_pogo','w_high','w_ask','w_bsk','w_butt','w_bound'],'Build up speed':['w_stride']};
 const ROUT={
  roller:{name:'Foam roller',ready:5,steps:['r_calf','r_ham','r_quad','r_glute','r_back'],done:'Rolled out. Your legs will thank you.'},
  bands:{name:'Leg bands',ready:0,steps:['b_walk','b_bridge','b_clam','b_kick','b_evert','b_press'],done:'Band workout done. Strong hips, steady ankles.'},
 };
 const doseOf=e=>e.reps||`${e.sec} s${e.sides?' each side':''}`;
-const moveGrid=groups=>Object.entries(groups).map(([group,ids])=>`<h3 class="stg">${group}</h3><div class="stgrid">${ids.map(id=>{const e=EX[id];
- return `<button data-stretch="${id}">${figSVG(e.move?id+'1':id)}<span class="part">${esc(e.part)}</span><b>${esc(e.name)}</b></button>`}).join('')}</div>`).join('');
+const moveGrid=groups=>Object.entries(groups).map(([group,ids])=>fold('moves:'+group,group,`${ids.length} ${ids.length>1?'exercises':'exercise'}`,`<div class="stgrid">${ids.map(id=>{const e=EX[id];
+ return `<button data-stretch="${id}">${figSVG(e.move?id+'1':id)}<b>${esc(e.name)}</b><span class="part">${esc(e.part)}</span></button>`}).join('')}</div>`,{solo:true})).join('');
 let backToGrid=null; // reopens the grid a detail was opened from; null when opened from Info
 function showStretches(ds){backToGrid=()=>showStretches(ds);
- $('awcard').innerHTML=`<h3>Post-run stretches</h3><p class="sub" style="margin:0">Pink is where you should feel it. Tap one to see how.</p>${moveGrid(STRETCHES)}`
+ $('awcard').innerHTML=`<h3>Post-run stretches</h3><p class="sub" style="margin:0">Pink is where you should feel it. Choose an area.</p>${moveGrid(STRETCHES)}`
   +`<div class="row stfoot"><button class="main" data-stretchdone="${esc(ds)}">Mark stretches done</button><button class="x" data-close="awsheet">Close</button></div>`;
  $('awsheet').hidden=false;$('awcard').scrollTop=0}
 const WARMTIP='Pick what you like, about 20 minutes in total. Before a test: the jog, 3–4 mobility moves, 1–2 drills, then strides.';
@@ -1371,8 +1424,15 @@ function showStretch(id){const e=EX[id];
   +`<p style="margin:0">${esc(e.cue)}</p><p class="sub" style="margin:0">${e.move?esc(e.reps):`Hold about ${esc(doseOf(e))}. A mild pull, never pain.`}</p>`
   +(backToGrid?`<button class="main" data-gridback>Back to the list</button>`:`<button class="main" data-close="awsheet">Close</button>`);
  $('awsheet').hidden=false;$('awcard').scrollTop=0}
-function renderInfo(){$('ex-stretch').innerHTML=moveGrid(STRETCHES);$('ex-warmup').innerHTML=moveGrid(WARMUP);$('warm-tip').textContent=WARMTIP;for(const k in ROUT)$('ex-'+k).innerHTML=`<ul class="exl">${ROUT[k].steps.map(id=>{const e=EX[id];
- return `<li>${figSVG(id)}<div><b>${esc(e.name)}</b><span class="dose">${esc(doseOf(e))}</span><p>${esc(e.cue)}</p></div></li>`}).join('')}</ul>`}
+const routineList=k=>`<ul class="exl">${ROUT[k].steps.map(id=>{const e=EX[id];
+ return `<li>${figSVG(id)}<div><b>${esc(e.name)}</b><span class="dose">${esc(doseOf(e))}</span><p>${esc(e.cue)}</p></div></li>`}).join('')}</ul>`;
+function renderInfo(){const item=(key,title,when,figure,body)=>fold('info:'+key,title,when,body,{solo:true,lead:`<span class="ffig">${figSVG(figure)}</span>`});
+ $('info-list').innerHTML=
+  item('warmup','Warm-up','Before a test or a hard run','w_swf1',`<p class="sub">${WARMTIP} Stop if you feel a sharp pain or a sudden pull.</p>${moveGrid(WARMUP)}`)
+ +item('fartlek','Fartlek timer','During the run','w_stride1',`<p class="sub">Three buttons: 10 min warm-up, 1 min fast, 2 min slow. It beeps when time is up and waits for your next tap.</p><button class="main" data-fartlek>Start fartlek</button>`)
+ +item('stretch','Stretches','Right after a run, still warm','calf',`<p class="sub">Hold each one, don't bounce. A mild pull, never pain. Pink is where you should feel it.</p>${moveGrid(STRETCHES)}`)
+ +item('roller','Foam roller','Evening or rest day, 8 min','r_calf',`<p class="sub">Roll slowly and pause on tight spots. Never roll a joint, a bone or a fresh injury: for the left ankle, roll the calf above it. A quick pass of 20–30 s each also works before a hard run.</p><button class="main" data-routine="roller">Start foam roller</button>${routineList('roller')}`)
+ +item('bands','Leg bands','2–3 times a week, 12 min','b_walk',`<p class="sub">Best on Cindy, mobility or rest days. Skip the full set the day before a test or a long run. The two ankle exercises can be done most days while the left ankle is sore.</p><button class="main" data-routine="bands">Start band workout</button>${routineList('bands')}`)}
 // --- fartlek: each timer starts only when its button is tapped ---
 const FARTLEK={warm:{name:'Warm-up',sec:600},fast:{name:'Speed up',sec:60},slow:{name:'Slow down',sec:120}};
 let fartlekStep=null,fartlekEnd=0,fartlekTimer=null;
@@ -1482,8 +1542,7 @@ function route(){const v=views.includes(location.hash.slice(1))?location.hash.sl
  document.querySelectorAll('.sheet').forEach(s=>s.hidden=true);window.scrollTo(0,0);
  if(v!=='week'&&editMode){editMode=false;sel=null}
  if(v==='stats')requestAnimationFrame(renderStats);
- if(v==='history')renderHistory();
- if(v==='plan'){const c=document.querySelector('tr.now');if(c)c.scrollIntoView({block:'center'})}}
+ if(v==='history')renderHistory()}
 window.addEventListener('hashchange',route);
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.(ai|site)|claudeusercontent/.test(location.host)){
  // When a new version takes over, reload once so it shows now instead of on the next open (wait if a form is open).
