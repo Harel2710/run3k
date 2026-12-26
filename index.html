@@ -181,9 +181,24 @@ ul.days>li.ismissed .wt{color:var(--red)!important;opacity:.75}
 .pl-ring .num{font-size:46px}
 #pl-arc{transition:stroke-dashoffset .2s linear}
 .pl-ctl{justify-content:center;margin-top:auto;padding-top:10px}.pl-ctl button{min-width:96px}
+.fk-clock{flex:1;display:grid;place-content:center;text-align:center;min-height:150px}
+.fk-clock .num{font-size:min(30vw,130px);line-height:1}
+#fk-state{font:800 20px var(--round);color:var(--mute);margin-top:8px}
+.fk-btns{display:grid;gap:12px;width:100%;max-width:460px;margin:0 auto}
+.fk-btns button{display:flex;justify-content:space-between;align-items:center;min-height:96px;padding:0 24px;border-radius:26px;border:3px solid transparent;color:var(--k);font:800 26px var(--round)}
+.fk-btns button.on{background:var(--k);color:#000}
 .pl-done{display:grid;justify-items:center;gap:10px;text-align:center;margin:auto}
 .x.on{background:#1f2a0a;color:var(--lime)}
 .awc svg{width:170px;height:170px}
+.stg,.awc h3.stg{font-size:19px;margin:16px 0 8px;text-align:start;justify-self:start}
+.stgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;width:100%}
+.stgrid button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:8px 10px 12px;border-radius:16px;text-align:start;min-width:0}
+.stgrid .fig,.stfig .fig{height:auto;width:100%;margin:0;background:#111;border-radius:12px}
+.stgrid b{font:800 16px/1.2 var(--round)}
+.part{color:#ff5fa2;font:700 14px/1.2 var(--round)}
+.stgrid .part{margin-top:4px}
+.stfig{margin:0;width:100%;max-width:250px}.stfig figcaption{font-weight:700;font-size:15px;margin:6px 0 4px}
+.stfoot{justify-content:center;margin-top:12px}
 .thumbs{display:flex;gap:8px;flex-wrap:wrap}
 .wall{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 18px}
 .wall button{padding:0;min-height:0;border-radius:12px;overflow:hidden;aspect-ratio:1;position:relative;background:var(--card2)}
@@ -353,9 +368,12 @@ progress{width:100%;height:10px;accent-color:var(--lime)}
 <section id="info">
  <h1>Info</h1>
  <p class="sub">Stretches, foam roller and band work: how to do each one and when. Works offline.</p>
+ <h2>Fartlek timer</h2>
+ <div class="card"><div class="whenbox"><b>When:</b> on fartlek days. Three buttons: 10 min warm-up, 1 min fast, 2 min slow. It beeps when time is up and waits for you to tap the next one.</div>
+  <button class="main" data-fartlek>Start fartlek</button></div>
  <h2>Post-run stretches</h2>
- <div class="card"><div class="whenbox"><b>When:</b> right after every run, while you're still warm. The app offers it when you save a run. Hold each stretch, don't bounce: a mild pull, never pain. About 7 minutes.</div>
-  <button class="main" data-routine="stretch">Start stretches · 7 min</button><div id="ex-stretch"></div></div>
+ <div class="card"><div class="whenbox"><b>When:</b> right after every run, while you're still warm. The app offers it when you save a run. Hold each stretch, don't bounce: a mild pull, never pain. Tap a stretch to see how it's done.</div>
+  <div id="ex-stretch"></div></div>
  <h2>Foam roller</h2>
  <div class="card"><div class="whenbox"><b>When:</b> in the evening after a run, or on rest days, 45–60 s per area. A quick pass (20–30 s each) also works as a warm-up before intervals or a tempo run. Roll slowly, breathe, and pause on tight spots. Never roll a joint, a bone or a fresh injury: for the left ankle, roll the calf above it, not the ankle itself.</div>
   <button class="main" data-routine="roller">Start foam roller · 8 min</button><div id="ex-roller"></div></div>
@@ -401,6 +419,15 @@ progress{width:100%;height:10px;accent-color:var(--lime)}
  <a href="#history" id="n-history"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>History</a>
 </nav>
 
+<div class="player" id="fartlek" hidden role="dialog" aria-label="Fartlek timer">
+ <div class="pl-top"><b class="grow" style="font:800 17px var(--round)">Fartlek</b><button class="x" id="fk-close">Close</button></div>
+ <div class="fk-clock"><div class="num" id="fk-time"></div><div id="fk-state" aria-live="polite"></div></div>
+ <div class="fk-btns">
+  <button data-fk="warm" style="--k:var(--yellow)"><b>Warm-up</b><span>10 min</span></button>
+  <button data-fk="fast" style="--k:var(--lime)"><b>Speed up</b><span>1 min</span></button>
+  <button data-fk="slow" style="--k:var(--cyan)"><b>Slow down</b><span>2 min</span></button>
+ </div>
+</div>
 <div class="player" id="player" hidden role="dialog" aria-label="Exercise timer">
  <div class="pl-top"><span class="pill" id="pl-count" style="margin:0"></span><b class="grow" id="pl-title" style="font:800 17px var(--round)"></b><button class="x" id="pl-close">Close</button></div>
  <div class="pl-main" id="pl-main">
@@ -868,7 +895,7 @@ function renderWeek(){
    ${x.match?`<div class="did"><b>Logged:</b> <span class="meta">${statsOf(x.match).map(t=>`<span>${esc(t)}</span>`).join('')}</span>${x.match.note?`<div class="sub notetxt" dir="auto">${esc(x.match.note)}</div>`:''}${v?`<div class="${v[0]}">${esc(v[1])}</div>`:''}</div>`:''}
    ${x.others.length?`<div class="sub">Also: ${x.others.map(e=>esc(e.type==='misc'?`${label(e)} ${e.minutes||''} min`:label(e)+' '+statsOf(e)[0])).join(', ')}</div>`:''}
    ${x.logs.some(e=>e.photo)?`<div class="thumbs">${x.logs.filter(e=>e.photo).map(e=>`<button class="selfthumb" data-photo="${esc(e.id)}" aria-label="Photo: ${esc(label(e))}"><img data-ph="${esc(e.id)}" alt=""></button>`).join('')}</div>`:''}
-   <div class="row"><button class="${x.match||s.kind==='rest'?'x':'main x'}" data-logday="${i}">${x.match?'Edit logged stats':s.kind==='rest'?'Log something anyway':'Log workout'}</button>${x.match?`<button class="x" data-ask="${esc(x.match.id)}">Ask Claude</button>`:''}${x.logs.some(e=>kindOf(e.type)==='run')?`<button class="x${x.ck.stretch?' on':''}" data-routine="stretch" data-ds="${x.ds}">${x.ck.stretch?'Stretched ✓':'Stretches'}</button>`:''}${x.logs.filter(e=>!e.photo).map(e=>`<button class="x" data-selfie="${esc(e.id)}">📸 ${x.logs.length>1?esc(K[kindOf(e.type)].name):'Photo'}</button>`).join('')}${s.kind==='rest'||x.done?'':`<button class="x" data-miss="${i}" aria-pressed="${x.missed}">${x.missed?'Undo skip':'Skipped it'}</button>`}</div>`}
+   <div class="row">${s.type==='fartlek'&&!x.done?'<button class="main x" data-fartlek>Start fartlek</button>':''}<button class="${x.match||s.kind==='rest'?'x':'main x'}" data-logday="${i}">${x.match?'Edit logged stats':s.kind==='rest'?'Log something anyway':'Log workout'}</button>${x.match?`<button class="x" data-ask="${esc(x.match.id)}">Ask Claude</button>`:''}${x.logs.some(e=>kindOf(e.type)==='run')?`<button class="x${x.ck.stretch?' on':''}" data-stretches="${x.ds}">${x.ck.stretch?'Stretched ✓':'Stretches'}</button>`:''}${x.logs.filter(e=>!e.photo).map(e=>`<button class="x" data-selfie="${esc(e.id)}">📸 ${x.logs.length>1?esc(K[kindOf(e.type)].name):'Photo'}</button>`).join('')}${s.kind==='rest'||x.done?'':`<button class="x" data-miss="${i}" aria-pressed="${x.missed}">${x.missed?'Undo skip':'Skipped it'}</button>`}</div>`}
   </li>`}).join('');
 }
 async function saveCfg(wi,counts,slots){await put('weeks','w'+wi,{counts,slots})}
@@ -1032,7 +1059,7 @@ f.addEventListener('submit',async ev=>{
  catch(e){toast('Not saved: '+(e.code||e.message))}
  $('f-save').disabled=false});
 function showPR(v,prev,id,ds){const left=v-720;
- $('awcard').innerHTML=`<p class="good" style="margin:0;font:900 16px var(--round)">NEW PERSONAL RECORD</p><div class="recap"><div class="big" style="color:var(--lime);font-size:84px">${fmt(v)}</div></div><p style="margin:0">3 km equivalent, ${fmt(prev-v)} faster than your previous best.</p><p class="sub" style="margin:0 0 10px">${left>0?`${fmt(left)} left to 12:00.`:'That\'s the goal. 12:00.'}</p><button class="main" data-close="awsheet">Keep going</button>${ds?`<button class="x" data-routine="stretch" data-ds="${esc(ds)}" style="margin-top:8px">Start post-run stretches</button>`:''}${id?`<button class="x" data-ask="${esc(id)}" style="margin-top:8px">Ask Claude about this run</button>`:''}`;
+ $('awcard').innerHTML=`<p class="good" style="margin:0;font:900 16px var(--round)">NEW PERSONAL RECORD</p><div class="recap"><div class="big" style="color:var(--lime);font-size:84px">${fmt(v)}</div></div><p style="margin:0">3 km equivalent, ${fmt(prev-v)} faster than your previous best.</p><p class="sub" style="margin:0 0 10px">${left>0?`${fmt(left)} left to 12:00.`:'That\'s the goal. 12:00.'}</p><button class="main" data-close="awsheet">Keep going</button>${ds?`<button class="x" data-stretches="${esc(ds)}" style="margin-top:8px">See post-run stretches</button>`:''}${id?`<button class="x" data-ask="${esc(id)}" style="margin-top:8px">Ask Claude about this run</button>`:''}`;
  $('awsheet').hidden=false;chime([523,784,1047,1568],'triangle',.11);confetti(innerWidth/2,innerHeight*.35,180,['#c6f432','#ffe14d','#fff','#40b0ff'],1.5)}
 function celebrate(weekDone,x,y,act){
  if(weekDone){chime([523,659,784,1047,1319],'triangle',.12);confetti(innerWidth/2,innerHeight*.35,160,undefined,1.4);toast('Week complete. Every session done.',false,act)}
@@ -1041,7 +1068,12 @@ function celebrate(weekDone,x,y,act){
 /* ================= events ================= */
 document.addEventListener('click',async ev=>{
  const t=ev.target;
- const rt=t.closest('[data-routine]');if(rt){startRoutine(rt.dataset.routine,rt.dataset.ds);return}
+ const rt=t.closest('[data-routine]');if(rt){startRoutine(rt.dataset.routine);return}
+ if(t.closest('[data-fartlek]')){openFartlek();return}
+ const sts=t.closest('[data-stretches]');if(sts){showStretches(sts.dataset.stretches);return}
+ const st1=t.closest('[data-stretch]');if(st1){if(st1.closest('#info'))stretchDay=null;showStretch(st1.dataset.stretch);return}
+ const std=t.closest('[data-stretchdone]');if(std){const ds=std.dataset.stretchdone;
+  try{await put('checks',ds,{...(store.checks[ds]||{}),stretch:true});$('awsheet').hidden=true;toast('Stretches done');autoRecap()}catch{toast('Not saved. Try again.')}return}
  const sfb=t.closest('[data-selfie]');if(sfb){pickSelfie(sfb.dataset.selfie);return}
  const phb=t.closest('[data-photo]');if(phb){showPhoto(phb.dataset.photo);return}
  const phs=t.closest('[data-phshare]');if(phs){const b=await phGet(phs.dataset.phshare).catch(()=>null);if(!b)return;const pe=store.log[phs.dataset.phshare],f=new File([b],`workout-${pe?pe.date:'photo'}.jpg`,{type:'image/jpeg'});
@@ -1076,7 +1108,7 @@ document.addEventListener('click',async ev=>{
  const e=t.closest('[data-edit]');if(e){const x=logArr().find(v=>v.id===e.dataset.edit);if(x)openForm({entry:x});return}
 });
 $('f-close').addEventListener('click',()=>{$('logsheet').hidden=true});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&PL){plClose();return}if(e.key==='Escape')document.querySelectorAll('.sheet').forEach(s=>s.hidden=true)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&PL){plClose();return}if(e.key==='Escape'&&!$('fartlek').hidden){closeFartlek();return}if(e.key==='Escape')document.querySelectorAll('.sheet').forEach(s=>s.hidden=true)});
 $('wv-prev').addEventListener('click',()=>{if(viewW>0){viewW--;sel=null;renderWeek()}});
 $('wv-next').addEventListener('click',()=>{if(viewW<ALL.length-1){viewW++;sel=null;renderWeek()}});
 $('wv-now').addEventListener('click',()=>{viewW=Math.max(0,weekIdx(today0()));sel=null;renderWeek()});
@@ -1157,7 +1189,8 @@ $('h-file').addEventListener('change',async ev=>{
 
 /* ================= stretches, foam roller, bands ================= */
 // Figures: stick drawings in a 120×90 box, floor at y≈85. l = body lines, h = target area (pink), hc = target circles,
-// band = resistance band (yellow, dashed), ar = movement arrows, hd = head.
+// band = resistance band (yellow, dashed), ar = movement arrows, hd = head, bust = close-up of the upper body (no floor).
+// s_* are the start positions shown in the stretch details.
 const FIGS={
  calf:{hd:[89,18],wall:100,l:['68,48 84,26','84,27 98,31','68,48 80,63 82,82 89,82','68,48 40,80 47,82'],h:['55,63 41,79']},
  soleus:{hd:[85,20],wall:100,l:['64,50 80,28','80,29 98,33','64,50 78,64 80,82 87,82','64,50 52,66 44,80 51,82'],h:['52,66 44,80']},
@@ -1165,6 +1198,22 @@ const FIGS={
  ham:{hd:[79,24],step:[80,71,30,14],l:['56,46 74,30','56,46 86,68','86,68 88,60','56,46 54,64 54,82 61,82','74,31 72,46 76,56'],h:['59,48 74,59']},
  hipflex:{hd:[56,19],l:['56,54 56,27','56,54 76,62 76,82 83,82','56,54 42,80 26,81','56,30 66,44 74,58'],h:['55,57 43,78']},
  fig4:{hd:[16,74],l:['24,78 58,78','58,78 66,54 84,58','58,78 50,58 66,56','28,77 46,66 62,58'],hc:[[58,76,8]]},
+ neck_side:{bust:1,hd:[73,29],l:['38,51 82,51','60,51 67,38','38,51 31,70 34,88','82,51 103,34 82,20'],h:['43,49 56,47 63,38'],ar:[[88,8,100,18]]},
+ neck_diag:{bust:1,hd:[71,36],l:['38,51 82,51','60,51 65,43','71,36 82,46','38,51 31,70 34,88','82,51 104,38 78,24'],h:['50,49 57,45 61,34'],ar:[[90,16,99,28]]},
+ sh_cross:{bust:1,hd:[60,26],l:['38,51 82,51','60,51 60,38','38,51 70,62 98,58','82,51 88,74 72,62'],hc:[[39,52,8]]},
+ sh_tri:{bust:1,hd:[60,30],l:['38,51 82,51','60,51 60,42','38,51 37,17 54,44','82,51 84,14 40,15'],h:['38,49 37,22'],ar:[[24,14,34,8]]},
+ ub_hug:{hd:[69,37],l:['50,82 44,62 48,45 60,41','58,44 78,50 98,48','50,82 78,82','78,82 78,86'],h:['45,64 47,48 57,42'],ar:[[36,46,24,42]]},
+ ub_thread:{hd:[87,77],l:['14,82 34,82 36,54','36,54 58,58 74,75','74,75 52,81','72,72 88,60 106,82'],h:['50,56 60,60 72,73'],ar:[[62,72,48,72]]},
+ s_wall:{hd:[70,14],wall:100,l:['68,23 68,50','68,50 68,66 68,82 75,82','68,27 82,34 98,30']},
+ s_quad:{hd:[60,13],wall:88,l:['60,22 60,48','60,48 60,65 60,82 67,82','60,25 74,26 86,28']},
+ s_ham:{hd:[56,14],step:[80,71,30,14],l:['56,23 56,46','56,46 86,68','86,68 88,60','56,46 54,64 54,82 61,82','56,27 51,38 55,47']},
+ s_hipflex:{hd:[46,19],l:['46,54 46,27','46,54 70,58 70,82 77,82','46,54 42,80 26,81','46,30 54,42 66,56']},
+ s_fig4:{hd:[16,74],l:['24,78 58,78','58,78 74,56 80,82 87,82','58,78 58,60 76,59','28,77 44,81']},
+ s_bust:{bust:1,hd:[60,26],l:['38,51 82,51','60,51 60,38','38,51 31,70 34,88','82,51 89,70 86,88']},
+ s_cross:{bust:1,hd:[60,26],l:['38,51 82,51','60,51 60,38','38,51 12,54','82,51 89,70 86,88']},
+ s_tri:{bust:1,hd:[60,30],l:['38,51 82,51','60,51 60,42','38,51 37,28 38,6','82,51 89,70 86,88']},
+ s_hug:{hd:[53,30],l:['50,82 50,40','50,45 72,46 92,46','50,82 78,82','78,82 78,86']},
+ s_thread:{hd:[91,49],l:['14,82 36,82 36,54','36,54 80,54','78,55 78,82']},
  r_calf:{hd:[35,45],roller:[80,79,5],l:['50,79 96,73','96,73 98,66','50,79 38,52','38,54 26,80'],h:['70,76.5 90,74']},
  r_ham:{hd:[33,43],roller:[64,79,5],l:['48,76 98,72','98,72 100,65','48,76 36,50','36,52 24,80'],h:['54,75.5 74,74']},
  r_quad:{hd:[21,61],roller:[70,79,5],l:['30,66 62,71 84,74 102,79','30,66 30,81 18,81'],h:['62,71 84,74']},
@@ -1185,18 +1234,24 @@ function figSVG(id,flip){const f=FIGS[id];if(!f)return '';const pl=a=>(a||[]).ma
  if(f.post)props+=`<rect x="${f.post}" y="60" width="5" height="25" rx="1" fill="#3a3a3c"/>`;
  if(f.roller)props+=`<circle cx="${f.roller[0]}" cy="${f.roller[1]}" r="${f.roller[2]}" fill="#40b0ff"/>`;
  return `<svg class="fig" viewBox="0 0 120 90" aria-hidden="true"><g${flip?' transform="translate(120 0) scale(-1 1)"':''}>`
-  +`<line x1="4" y1="85.5" x2="116" y2="85.5" stroke="#3a3a3c" stroke-width="2"/>${props}<g fill="none" stroke-linecap="round" stroke-linejoin="round">`
+  +`${f.bust?'<path d="M39 51H81L75 90H45Z" fill="#48484a"/>':'<line x1="4" y1="85.5" x2="116" y2="85.5" stroke="#3a3a3c" stroke-width="2"/>'}${props}<g fill="none" stroke-linecap="round" stroke-linejoin="round">`
   +`<g stroke="#d1d1d6" stroke-width="5">${pl(f.l)}</g>${(f.hc||[]).map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#ff5fa2" fill-opacity=".6"/>`).join('')}`
   +`<g stroke="#ff5fa2" stroke-width="5.5">${pl(f.h)}</g><g stroke="#ffe14d" stroke-width="2.5" stroke-dasharray="4 3">${pl(f.band)}</g>`
   +`<g stroke="#8e8e93" stroke-width="2">${(f.ar||[]).map(a=>arrowSVG(...a)).join('')}</g></g>`
-  +`<circle cx="${f.hd[0]}" cy="${f.hd[1]}" r="6.5" fill="#d1d1d6"/></g></svg>`}
+  +`<circle cx="${f.hd[0]}" cy="${f.hd[1]}" r="${f.bust?11:6.5}" fill="#d1d1d6"/></g></svg>`}
 const EX={
- calf:{name:'Calf stretch',sec:30,sides:1,cue:'Hands on a wall, back leg straight, heel down. Lean in until you feel the upper calf.'},
- soleus:{name:'Low calf (soleus)',sec:30,sides:1,cue:'Same position, but bend the back knee. You feel it low, near the Achilles. Good for the left ankle.'},
- quad:{name:'Standing quad',sec:30,sides:1,cue:'Hold a wall. Pull your heel to your bum, knees together, push the hip slightly forward.'},
- ham:{name:'Hamstring',sec:30,sides:1,cue:'Heel on a low step, leg straight, toes up. Hinge forward from the hips with a long back.'},
- hipflex:{name:'Hip flexor lunge',sec:30,sides:1,cue:'Kneel in a lunge. Squeeze the glute of the back leg and push that hip forward. Stay tall.'},
- fig4:{name:'Figure-4 glute',sec:30,sides:1,cue:'On your back, ankle over the other knee. Pull the bottom thigh toward your chest.'},
+ calf:{name:'Calf stretch',part:'Upper calf',start:'s_wall',sec:30,sides:1,cue:'Hands on a wall, back leg straight, heel down. Lean in until you feel the upper calf.'},
+ soleus:{name:'Low calf (soleus)',part:'Lower calf, Achilles',start:'s_wall',sec:30,sides:1,cue:'Same position, but bend the back knee. You feel it low, near the Achilles. Good for the left ankle.'},
+ quad:{name:'Standing quad',part:'Front of thigh',start:'s_quad',sec:30,sides:1,cue:'Hold a wall. Pull your heel to your bum, knees together, push the hip slightly forward.'},
+ ham:{name:'Hamstring',part:'Back of thigh',start:'s_ham',sec:30,sides:1,cue:'Heel on a low step, leg straight, toes up. Hinge forward from the hips with a long back.'},
+ hipflex:{name:'Hip flexor lunge',part:'Front of hip',start:'s_hipflex',sec:30,sides:1,cue:'Kneel in a lunge. Squeeze the glute of the back leg and push that hip forward. Stay tall.'},
+ fig4:{name:'Figure-4 glute',part:'Glutes',start:'s_fig4',sec:30,sides:1,cue:'On your back, ankle over the other knee. Pull the bottom thigh toward your chest.'},
+ neck_side:{name:'Side neck tilt',part:'Side of neck',start:'s_bust',sec:30,sides:1,cue:'Sit or stand tall. Tip your ear toward one shoulder and let that hand rest on your head, no pulling. Keep the other shoulder down.'},
+ neck_diag:{name:'Nose to armpit',part:'Back of neck',start:'s_bust',sec:30,sides:1,cue:'Turn your head halfway to one side and look down toward the armpit. Rest that hand on the back of your head. You feel it from the neck to the top of the shoulder blade.'},
+ sh_cross:{name:'Cross-body arm',part:'Back of shoulder',start:'s_cross',sec:30,sides:1,cue:'Bring one arm straight across your chest. Use the other arm to hold it close, above the elbow. Keep the shoulder away from your ear.'},
+ sh_tri:{name:'Overhead elbow',part:'Shoulder, triceps',start:'s_tri',sec:30,sides:1,cue:'Reach one arm up, bend it and drop the hand behind your neck. Hold the elbow with the other hand and ease it back. Ribs down, no arching.'},
+ ub_hug:{name:'Upper back reach',part:'Upper back',start:'s_hug',sec:30,cue:'Sit down and clasp your hands in front of you. Push them away, round the upper back and drop your chin. Breathe in between the shoulder blades.'},
+ ub_thread:{name:'Thread the needle',part:'Upper back, rear shoulder',start:'s_thread',sec:30,sides:1,cue:'Start on hands and knees. Slide one arm under your chest, palm up, until that shoulder and the side of your head rest on the floor. Keep the hips over the knees.'},
  r_calf:{name:'Calves',sec:45,sides:1,cue:'Roller under the calf, hands behind you, hips up. Roll from above the ankle to below the knee. Cross the other leg on top for more.'},
  r_ham:{name:'Hamstrings',sec:45,sides:1,cue:'Roller under the back of the thigh. Roll from just above the knee to under the glute.'},
  r_quad:{name:'Quads',sec:45,sides:1,cue:'Forearm plank, roller under the front of the thigh. Roll from the hip to just above the knee; turn a little out for the outer thigh.'},
@@ -1209,14 +1264,42 @@ const EX={
  b_evert:{name:'Ankle eversion',reps:'2 × 15 each foot, left first',cue:'Sit, band around the forefoot, tied to something heavy at the side. Turn the sole outward against the band, then slowly back. Strengthens the outer ankle.'},
  b_press:{name:'Band ankle press',reps:'2 × 15 each foot',cue:'Legs straight, band around the ball of the foot, ends in your hands. Point the toes away slowly, return slowly.'},
 };
+const STRETCHES={'Legs':['calf','soleus','quad','ham','hipflex','fig4'],'Neck, shoulders and upper back':['neck_side','neck_diag','sh_cross','sh_tri','ub_hug','ub_thread']};
 const ROUT={
- stretch:{name:'Post-run stretches',ready:5,steps:['calf','soleus','quad','ham','hipflex','fig4'],done:'Stretches done. Ticked for this run.'},
  roller:{name:'Foam roller',ready:5,steps:['r_calf','r_ham','r_quad','r_glute','r_back'],done:'Rolled out. Your legs will thank you.'},
  bands:{name:'Leg bands',ready:0,steps:['b_walk','b_bridge','b_clam','b_kick','b_evert','b_press'],done:'Band workout done. Strong hips, steady ankles.'},
 };
 const doseOf=e=>e.reps||`${e.sec} s${e.sides?' each side':''}`;
-function renderInfo(){for(const k in ROUT)$('ex-'+k).innerHTML=`<ul class="exl">${ROUT[k].steps.map(id=>{const e=EX[id];
+const stretchGrid=()=>Object.entries(STRETCHES).map(([group,ids])=>`<h3 class="stg">${group}</h3><div class="stgrid">${ids.map(id=>{const e=EX[id];
+ return `<button data-stretch="${id}">${figSVG(id)}<span class="part">${esc(e.part)}</span><b>${esc(e.name)}</b></button>`}).join('')}</div>`).join('');
+let stretchDay=null; // the run day whose stretches are open in the sheet; null when opened from Info
+function showStretches(ds){stretchDay=ds;
+ $('awcard').innerHTML=`<h3>Post-run stretches</h3><p class="sub" style="margin:0">Pink is where you should feel it. Tap one to see how.</p>${stretchGrid()}`
+  +`<div class="row stfoot"><button class="main" data-stretchdone="${esc(ds)}">Mark stretches done</button><button class="x" data-close="awsheet">Close</button></div>`;
+ $('awsheet').hidden=false;$('awcard').scrollTop=0}
+function showStretch(id){const e=EX[id];
+ $('awcard').innerHTML=`<h3>${esc(e.name)}</h3><span class="part">${esc(e.part)}</span>`
+  +`<figure class="stfig">${figSVG(e.start)}<figcaption>1. Start here</figcaption></figure><figure class="stfig">${figSVG(id)}<figcaption>2. Hold here, feel it in the pink area</figcaption></figure>`
+  +`<p style="margin:0">${esc(e.cue)}</p><p class="sub" style="margin:0">Hold about ${esc(doseOf(e))}. A mild pull, never pain.</p>`
+  +(stretchDay?`<button class="main" data-stretches="${esc(stretchDay)}">Back to stretches</button>`:`<button class="main" data-close="awsheet">Close</button>`);
+ $('awsheet').hidden=false;$('awcard').scrollTop=0}
+function renderInfo(){$('ex-stretch').innerHTML=stretchGrid();for(const k in ROUT)$('ex-'+k).innerHTML=`<ul class="exl">${ROUT[k].steps.map(id=>{const e=EX[id];
  return `<li>${figSVG(id)}<div><b>${esc(e.name)}</b><span class="dose">${esc(doseOf(e))}</span><p>${esc(e.cue)}</p></div></li>`}).join('')}</ul>`}
+// --- fartlek: each timer starts only when its button is tapped ---
+const FARTLEK={warm:{name:'Warm-up',sec:600},fast:{name:'Speed up',sec:60},slow:{name:'Slow down',sec:120}};
+let fartlekStep=null,fartlekEnd=0,fartlekTimer=null;
+function drawFartlek(secondsLeft,text){$('fk-time').textContent=fmt(secondsLeft);$('fk-state').textContent=text;
+ document.querySelectorAll('[data-fk]').forEach(b=>b.classList.toggle('on',b.dataset.fk===fartlekStep))}
+function openFartlek(){fartlekStep=null;drawFartlek(0,'Tap a button to start');$('fartlek').hidden=false;keepAwake()}
+function startFartlekStep(step){fartlekStep=step;fartlekEnd=Date.now()+FARTLEK[step].sec*1000;beep(1047,.18);
+ clearInterval(fartlekTimer);fartlekTimer=setInterval(tickFartlek,200);tickFartlek()}
+function tickFartlek(){const left=Math.ceil((fartlekEnd-Date.now())/1000);
+ if(left>0){drawFartlek(left,FARTLEK[fartlekStep].name);return}
+ clearInterval(fartlekTimer);const finished=FARTLEK[fartlekStep].name;fartlekStep=null;drawFartlek(0,`${finished} done. Tap the next one`);
+ [0,300,600].forEach(ms=>setTimeout(()=>beep(1319,.2),ms))}
+function closeFartlek(){clearInterval(fartlekTimer);fartlekStep=null;$('fartlek').hidden=true;letSleep()}
+$('fk-close').addEventListener('click',closeFartlek);
+document.querySelectorAll('[data-fk]').forEach(b=>b.addEventListener('click',()=>startFartlekStep(b.dataset.fk)));
 // --- player ---
 const CIRC=326.73;let PL=null,plTimer=null,wake=null;
 function beep(f,len=.1){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();
@@ -1224,10 +1307,10 @@ function beep(f,len=.1){try{actx=actx||new (window.AudioContext||window.webkitAu
  g.gain.exponentialRampToValueAtTime(.001,t+len+.15);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+len+.2)}catch{}try{navigator.vibrate&&navigator.vibrate(60)}catch{}}
 async function keepAwake(){try{wake=navigator.wakeLock?await navigator.wakeLock.request('screen'):null}catch{wake=null}}
 function letSleep(){try{wake&&wake.release()}catch{}wake=null}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&PL&&!$('player').hidden)keepAwake()});
-function startRoutine(k,ds){if(!ROUT[k])return;document.querySelectorAll('.sheet').forEach(s=>s.hidden=true);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(!$('player').hidden||!$('fartlek').hidden))keepAwake()});
+function startRoutine(k){if(!ROUT[k])return;document.querySelectorAll('.sheet').forEach(s=>s.hidden=true);
  const list=ROUT[k].steps.flatMap(id=>EX[id].sides?[{id,side:'Left side'},{id,side:'Right side',flip:1}]:[{id}]);
- PL={k,ds:ds||iso(today0()),list,i:0};beep(660,.06);$('pl-main').hidden=false;$('pl-done').hidden=true;$('player').hidden=false;
+ PL={k,list,i:0};beep(660,.06);$('pl-main').hidden=false;$('pl-done').hidden=true;$('player').hidden=false;
  plStep(0);keepAwake();clearInterval(plTimer);plTimer=setInterval(plTick,200)}
 function plStep(i){const s=PL.list[i],e=EX[s.id],R=ROUT[PL.k];Object.assign(PL,{i,paused:false,rem:0,last:null});
  if(e.reps)PL.phase='reps';else{const r=R.ready&&!(s.side==='Right side')?R.ready:(R.ready?3:0);
@@ -1247,8 +1330,7 @@ function plTick(){if(!PL||PL.paused||PL.phase==='reps')return;const rem=PL.end-D
  plDraw()}
 function plNext(auto){if(PL.i+1>=PL.list.length){plFinish();return}if(auto)beep(784,.12);plStep(PL.i+1)}
 function plFinish(){clearInterval(plTimer);const R=ROUT[PL.k];$('pl-main').hidden=true;$('pl-done').hidden=false;$('pl-donemsg').textContent=R.done;
- [784,988,1319].forEach((f,i)=>setTimeout(()=>beep(f,.12),i*140));confetti(innerWidth/2,innerHeight*.35,90);
- if(PL.k==='stretch'){const ds=PL.ds;put('checks',ds,{...(store.checks[ds]||{}),stretch:true}).catch(()=>toast('Not saved. Try again.'))}}
+ [784,988,1319].forEach((f,i)=>setTimeout(()=>beep(f,.12),i*140));confetti(innerWidth/2,innerHeight*.35,90)}
 function plClose(){clearInterval(plTimer);PL=null;$('player').hidden=true;letSleep()}
 $('pl-close').addEventListener('click',plClose);$('pl-finish').addEventListener('click',plClose);
 $('pl-next').addEventListener('click',()=>{if(PL)plNext(false)});
@@ -1263,8 +1345,8 @@ function showPostRun(id,ds,asked){
      :`<div style="font-size:64px;line-height:1">📸</div><h3>Photo time</h3><p class="sub" style="margin:0">Snap one now, sweaty and proud. It goes on your Pride wall.</p>`
       +`<button class="main" data-selfie="${esc(id)}" style="min-width:240px">Take a photo</button>`)
   +(run?`${sf?figSVG('calf'):''}<h3 style="${sf?'':'font-size:20px;margin-top:10px'}">Then stretch, while you're warm</h3>`
-   +`<p class="sub" style="margin:0">6 stretches, 30 s each side, about 7 minutes. Pictures and timers guide you.</p>`
-   +`<button class="${sf?'main':'x'}" data-routine="stretch" data-ds="${esc(ds)}" style="min-width:240px">Start stretches</button>`
+   +`<p class="sub" style="margin:0">Legs, neck, shoulders and upper back. Tap a stretch to see how it's done.</p>`
+   +`<button class="${sf?'main':'x'}" data-stretches="${esc(ds)}" style="min-width:240px">See stretches</button>`
    +(asked?'':`<button class="x" data-ask="${esc(id)}" style="min-width:240px">Ask Claude about this run</button>`):'')
   +`<button class="x" data-close="awsheet" style="min-width:240px">${sf?'Close':'Later'}</button>`;
  $('awsheet').hidden=false;clearTimeout(tt);$('toast').style.display='none';fillPhotos()}
@@ -1318,7 +1400,7 @@ window.addEventListener('hashchange',route);
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.(ai|site)|claudeusercontent/.test(location.host)){
  // When a new version takes over, reload once so it shows now instead of on the next open (wait if a form is open).
  const sw=navigator.serviceWorker,had=!!sw.controller;let rl=false;
- sw.addEventListener('controllerchange',()=>{if(!had||rl)return;rl=true;const go=()=>{if($('logsheet').hidden)location.reload();else setTimeout(go,2000)};go()});
+ sw.addEventListener('controllerchange',()=>{if(!had||rl)return;rl=true;const go=()=>{if($('logsheet').hidden&&$('fartlek').hidden&&$('player').hidden)location.reload();else setTimeout(go,2000)};go()});
  sw.register('sw.js').then(r=>{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{})}}catch{}
 renderPlan();renderInfo();route();render();
 }
