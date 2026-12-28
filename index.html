@@ -87,6 +87,16 @@ ul.days>li.ismissed .wt{color:var(--red)!important;opacity:.75}
 .tg span i{font-style:normal;color:var(--mute);font-weight:600;margin-right:4px}
 .did{background:var(--card2);border-radius:14px;padding:9px 12px;font-size:15px}
 .meta span{margin-right:10px;white-space:nowrap}
+.dayf{margin:-16px 0 -10px}.dayf[open]{margin-bottom:0}
+.dayf>summary{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px 0 54px;cursor:pointer;list-style:none;touch-action:manipulation}
+.dayf>summary::-webkit-details-marker{display:none}.dayf>summary:focus-visible{outline:3px solid var(--blue);border-radius:10px}
+.dayf .brief{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 15px var(--round);color:#c7c7cc}
+.dayf[open] .brief{visibility:hidden}.dayf svg.chev{width:22px;height:22px;flex:none}.dayf[open]>summary .chev{transform:rotate(180deg)}
+.dayf .dbody{display:grid;gap:10px}
+.cmp{width:100%;border-collapse:collapse;font:700 16px var(--round);font-variant-numeric:tabular-nums}
+.cmp th{font-weight:600;font-size:14px;color:var(--mute);text-align:left;padding:4px 0}
+.cmp td{padding:4px 0 4px 8px;text-align:right;white-space:nowrap;color:var(--mute)}
+.cmp thead th+th{text-align:right}.cmp td.you{color:var(--ink);font-size:18px}
 .absb{position:absolute;top:10px;right:10px;width:46px;height:46px;min-height:46px;padding:0;border-radius:50%;background:transparent}
 .absb svg{width:46px;height:46px;display:block}
 .absb.on svg{filter:drop-shadow(0 0 8px rgba(255,210,63,.55))}
@@ -917,6 +927,18 @@ function statsOf(e){const k=kindOf(e.type);
  if(k==='misc')return[e.name||'Other workout',`${e.minutes||'–'} min`];
  if(k!=='run')return[`${e.minutes||'–'} min`];
  return[e.km?(+e.km).toFixed(2)+' km':'',e.sec?fmt(e.sec):'',e.km&&e.sec?pace(e.sec/e.km):'',e.hr?e.hr+' BPM':'',e.spm?e.spm+' SPM':'',e.ankle===1?'ankle a bit sore':e.ankle===2?'ankle painful':''].filter(Boolean)}
+/* Logged run next to its plan. Whole-run pace is only compared for steady runs and tests, not for intervals. */
+function compareRun(s,e){
+ const rows=[['Distance',s.km?(s.lo||s.tgt?'':'≈')+s.km+' km':'',e.km?(+e.km).toFixed(2)+' km':''],
+  ['Time',s.tgt?fmt(s.tgt):'',e.sec?fmt(e.sec):''],
+  ['Pace',s.lo?`${fmt(s.lo)}–${fmt(s.hi)}`:s.tgt?pace(s.tgt/s.km):'',e.km&&e.sec?pace(e.sec/e.km):''],
+  ['Heart rate',s.lo?'<150':'',e.hr?e.hr+' BPM':''],
+  ['Cadence','',e.spm?e.spm+' SPM':'']].filter(([,plan,you])=>plan||you);
+ return `<table class="cmp"><thead><tr><th></th><th>Plan</th><th>You</th></tr></thead><tbody>${rows.map(([l,plan,you])=>`<tr><th>${l}</th><td>${plan}</td><td class="you">${you||'–'}</td></tr>`).join('')}</tbody></table>`}
+/* One line for a closed day card: what I did, otherwise the targets */
+function dayBrief(x){const s=x.s,e=x.match||x.others[0];
+ if(e){const run=kindOf(e.type)==='run',other=x.match?'':label(e)+' ';return run?[other+(+e.km).toFixed(2)+' km',e.km&&e.sec?pace(e.sec/e.km):'',e.hr?e.hr+' BPM':''].filter(Boolean).join(' · '):statsOf(e).join(' · ')}
+ return s.targets.length?s.targets.map(([l,v])=>l==='HR'?'HR '+v:l==='Rounds'?v+' rounds':v).join(' · '):s.detail||''}
 function renderWeek(){
  const wk=ALL[viewW],t=today0(),ti=iso(t),cur=Math.max(0,weekIdx(t));
  $('wv-kicker').textContent=(viewW===cur?'THIS WEEK · ':'')+`${nice(wk.start)} – ${nice(wk.end)}`.toUpperCase();
@@ -937,17 +959,17 @@ function renderWeek(){
   $('ed-steps').innerHTML=CKEYS.map(k=>`<div class="step">${icon(k,20)}<b>${K[k].name}</b><button data-cnt="${k}" data-d="-1" aria-label="Fewer ${K[k].name}" ${counts[k]<=0?'disabled':''}>−</button><span class="n">${counts[k]||0}</span><button data-cnt="${k}" data-d="1" aria-label="More ${K[k].name}" ${used>=7?'disabled':''}>+</button></div>`).join('')
    +`<div class="step">${icon('rest',20)}<b>Rest</b><span class="n" style="margin-right:6px">${7-used}</span></div>`;
   $('ed-hint').textContent=sel==null?'Tap a day, then tap another day to swap them.':`Now tap the day to swap with ${DOW[sel]}.`}
- $('wv-days').innerHTML=slots.map((key,i)=>{const x=dayStatus(viewW,i),s=x.s,d=addDays(wk.start,i),isT=x.ds===ti,kc=K[s.kind].c,v=x.match&&verdict(s,x.match);
+ $('wv-days').innerHTML=slots.map((key,i)=>{const x=dayStatus(viewW,i),s=x.s,d=addDays(wk.start,i),isT=x.ds===ti,kc=K[s.kind].c,v=x.match&&verdict(s,x.match),ran=x.match&&s.kind==='run'&&kindOf(x.match.type)==='run',inTable=ran&&(s.lo||s.tgt);
   return `<li class="${isT?'today ':''}${x.done?'isdone ':''}${x.missed?'ismissed ':''}${editMode&&sel===i?'sel':''}" data-day="${i}">
    <button class="absb${x.abs?' on':''}" data-abs="${x.ds}" aria-pressed="${x.abs}" aria-label="Ab workout on ${DOW[i]}">${absMedal(x.abs)}</button>
    <div class="wd-top">${s.kind!=='rest'?`<button class="chk${x.done?' on':''}${x.missed?' miss':''}" style="--k:${kc}" data-chk="${x.ds}" data-i="${i}" aria-pressed="${x.done}" aria-label="Mark ${esc(s.title)} on ${DOW[i]} done">${x.missed?XMARK:CHECK}</button>`:`<div class="kico" style="background:${K.rest.bg}">${icon('rest')}</div>`}
     <div class="grow"><div class="sub">${DOW[i]} ${nice(d)}${isT?'<span class="pill lime">Today</span>':''}</div><div class="wt" style="color:${kc}">${esc(s.title)}</div></div></div>
-   ${editMode?'':`${s.targets.length?`<div class="tg">${s.targets.map(([l,val])=>`<span><i>${esc(l)}</i>${esc(val)}</span>`).join('')}</div>`:''}
+   ${editMode?'':`<details class="dayf" data-fold="day:${x.ds}"${(foldOpen['day:'+x.ds]??isT)?' open':''}><summary aria-label="Details for ${DOW[i]}"><span class="brief">${esc(dayBrief(x))}</span>${CHEV}</summary><div class="dbody">${s.targets.length&&!inTable?`<div class="tg">${s.targets.map(([l,val])=>`<span><i>${esc(l)}</i>${esc(val)}</span>`).join('')}</div>`:''}
    ${s.detail?`<p class="wdd">${esc(s.detail)}</p>`:''}
-   ${x.match?`<div class="did"><b>Logged:</b> <span class="meta">${statsOf(x.match).map(t=>`<span>${esc(t)}</span>`).join('')}</span>${x.match.note?`<div class="sub notetxt" dir="auto">${esc(x.match.note)}</div>`:''}${v?`<div class="${v[0]}">${esc(v[1])}</div>`:''}</div>`:''}
-   ${x.others.length?`<div class="sub">Also: ${x.others.map(e=>esc(e.type==='misc'?`${label(e)} ${e.minutes||''} min`:label(e)+' '+statsOf(e)[0])).join(', ')}</div>`:''}
+   ${x.match?`<div class="did">${ran?compareRun(s,x.match)+(x.match.ankle?`<div class="sub">${esc(statsOf(x.match).pop())}</div>`:''):`<b>Logged:</b> <span class="meta">${statsOf(x.match).map(t=>`<span>${esc(t)}</span>`).join('')}</span>`}${x.match.note?`<div class="sub notetxt" dir="auto">${esc(x.match.note)}</div>`:''}${v?`<div class="${v[0]}">${esc(v[1])}</div>`:''}</div>`:''}
+   ${x.others.length?`<div class="sub">Also: ${x.others.map(e=>esc(e.type==='misc'?`${label(e)} ${e.minutes||''} min`:label(e)+' '+(kindOf(e.type)==='run'?statsOf(e).join(' · '):statsOf(e)[0]))).join(', ')}</div>`:''}
    ${x.logs.some(e=>e.photo)?`<div class="thumbs">${x.logs.filter(e=>e.photo).map(e=>`<button class="selfthumb" data-photo="${esc(e.id)}" aria-label="Photo: ${esc(label(e))}"><img data-ph="${esc(e.id)}" alt=""></button>`).join('')}</div>`:''}
-   <div class="row">${s.type==='fartlek'&&!x.done?'<button class="main x" data-fartlek>Start fartlek</button>':''}${['fartlek','intervals','tempo','test'].includes(s.type)&&!x.done?'<button class="x" data-warmup>Warm-up</button>':''}<button class="${x.match||s.kind==='rest'?'x':'main x'}" data-logday="${i}">${x.match?'Edit logged stats':s.kind==='rest'?'Log something anyway':'Log workout'}</button>${x.match?`<button class="x" data-ask="${esc(x.match.id)}">Ask Claude</button>`:''}${x.logs.some(e=>kindOf(e.type)==='run')?`<button class="x${x.ck.stretch?' on':''}" data-stretches="${x.ds}">${x.ck.stretch?'Stretched ✓':'Stretches'}</button>`:''}${x.logs.filter(e=>!e.photo).map(e=>`<button class="x" data-selfie="${esc(e.id)}">📸 ${x.logs.length>1?esc(K[kindOf(e.type)].name):'Photo'}</button>`).join('')}${s.kind==='rest'||x.done?'':`<button class="x" data-miss="${i}" aria-pressed="${x.missed}">${x.missed?'Undo skip':'Skipped it'}</button>`}</div>`}
+   <div class="row">${s.type==='fartlek'&&!x.done?'<button class="main x" data-fartlek>Start fartlek</button>':''}${['fartlek','intervals','tempo','test'].includes(s.type)&&!x.done?'<button class="x" data-warmup>Warm-up</button>':''}<button class="${x.match||s.kind==='rest'?'x':'main x'}" data-logday="${i}">${x.match?'Edit logged stats':s.kind==='rest'?'Log something anyway':'Log workout'}</button>${x.match?`<button class="x" data-ask="${esc(x.match.id)}">Ask Claude</button>`:''}${x.logs.some(e=>kindOf(e.type)==='run')?`<button class="x${x.ck.stretch?' on':''}" data-stretches="${x.ds}">${x.ck.stretch?'Stretched ✓':'Stretches'}</button>`:''}${x.logs.filter(e=>!e.photo).map(e=>`<button class="x" data-selfie="${esc(e.id)}">📸 ${x.logs.length>1?esc(K[kindOf(e.type)].name):'Photo'}</button>`).join('')}${s.kind==='rest'||x.done?'':`<button class="x" data-miss="${i}" aria-pressed="${x.missed}">${x.missed?'Undo skip':'Skipped it'}</button>`}</div></div></details>`}
   </li>`}).join('');
 }
 async function saveCfg(wi,counts,slots){await put('weeks','w'+wi,{counts,slots})}
@@ -1169,6 +1191,7 @@ document.addEventListener('click',async ev=>{
  const chip=t.closest('[data-chip]');if(chip){$('f-type').value=chip.dataset.chip;if(!editing)$('f-min').value=defMin(kindOf(chip.dataset.chip));syncType();return}
  const cnt=t.closest('[data-cnt]');if(cnt){const {counts}=cfgFor(viewW),c={...counts};c[cnt.dataset.cnt]=Math.max(0,(c[cnt.dataset.cnt]||0)+ +cnt.dataset.d);
   if(CKEYS.reduce((a,k)=>a+(c[k]||0),0)>7)return;sel=null;try{await saveCfg(viewW,c,defaultSlots(c))}catch{toast('Not saved. Try again.')}return}
+ if(!editMode&&t.closest('#wv-days .wd-top .grow')){const f=t.closest('li').querySelector('.dayf');f.open=!f.open;return}
  if(editMode){const li=t.closest('#wv-days>li');if(li){const i=+li.dataset.day;if(sel==null){sel=i;renderWeek()}else if(sel===i){sel=null;renderWeek()}else{const {counts,slots}=cfgFor(viewW),s=[...slots];[s[sel],s[i]]=[s[i],s[sel]];sel=null;try{await saveCfg(viewW,counts,s)}catch{toast('Not saved. Try again.')}}return}}
  const ab=t.closest('[data-abs]');if(ab){const ds=ab.dataset.abs,ck={...(store.checks[ds]||{})},on=!ck.abs;ck.abs=on;
   try{await put('checks',ds,ck)}catch{toast('Not saved. Try again.');return}
